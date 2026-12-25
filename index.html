@@ -1684,6 +1684,20 @@
     overflow: visible !important;
     border: none !important;
   }
+  body.printing-club-data #tab-data .card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.printing-club-data .data-table {
+    width: 100% !important;
+    font-size: 11px !important;
+  }
+  body.printing-club-data .data-table th,
+  body.printing-club-data .data-table td {
+    padding: 5px 6px !important;
+  }
 
   .nav-tab.tab-c-all-list {
     border-color: #14b8a6;
@@ -4762,32 +4776,8 @@
         generateOrderFromSheet(false);
       } else {
         // Keep existing eventOrder and SL serials 100% unchanged!
-        // Only append any brand-new (Group + Event) pairs that weren't in eventOrder yet, and refresh right-side BIBs.
-        const existingKeys = new Set(
-          eventOrder.map(r => `${String(r.group).trim().toUpperCase()}||${normalizeEventName(r.event)}`)
-        );
-        let addedNewCount = 0;
-        entries.forEach(ent => {
-          if (!ent.group) return;
-          getEntryEventsList(ent).forEach(ev => {
-            const normEv = normalizeEventName(ev);
-            const key = `${ent.group}||${normEv}`;
-            if (!existingKeys.has(key)) {
-              existingKeys.add(key);
-              eventOrder.push({
-                sl: String(eventOrder.length + 1),
-                day: (ent.group.startsWith("20") || ent.group === "MEN" || ent.group === "WOMEN") ? "DAY-2" : "DAY-1",
-                type: isFieldEvent(normEv) ? "FIELD" : "TRACK",
-                time: "",
-                group: ent.group,
-                event: normEv,
-                round: "FINAL"
-              });
-              addedNewCount++;
-            }
-          });
-        });
-
+        // Do NOT auto-append mismatched (Group + Event) pairs to the end of eventOrder.
+        // Instead, show them under the Error List sub-tab.
         enforceFixedSerials();
         saveOrderLocal();
         renderOrderTable();
@@ -4799,9 +4789,22 @@
         if (typeof renderBibSheets === "function") renderBibSheets();
         if (typeof populateGsEventDropdowns === "function") populateGsEventDropdowns();
 
-        if (pill) {
-          pill.textContent = `BIBs Updated (${entries.length} Entries${addedNewCount > 0 ? ", +" + addedNewCount + " New Events" : ""})`;
-          pill.className = "sync-pill ok";
+        const errReport = (typeof computeOrderErrorReport === "function") ? computeOrderErrorReport() : { totalErrors: 0, missingEvents: [] };
+        const mismatchCount = errReport.missingGroups.length + errReport.missingEvents.length;
+
+        if (mismatchCount > 0) {
+          if (typeof switchOrderSubTab === "function") {
+            switchOrderSubTab("errors");
+          }
+          if (pill) {
+            pill.textContent = `BIBs Updated (${entries.length} Entries • ${mismatchCount} Mismatch(es) in Error List)`;
+            pill.className = "sync-pill warn";
+          }
+        } else {
+          if (pill) {
+            pill.textContent = `BIBs Updated (${entries.length} Entries)`;
+            pill.className = "sync-pill ok";
+          }
         }
       }
     } catch (err) {
@@ -8884,10 +8887,19 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   function printClubData() {
+    let styleEl = document.getElementById("clubDataLandscapePrintStyle");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "clubDataLandscapePrintStyle";
+      styleEl.textContent = "@media print { @page { size: A4 landscape; margin: 8mm; } }";
+      document.head.appendChild(styleEl);
+    }
     document.body.classList.add("printing-club-data");
     setTimeout(() => {
       window.print();
       document.body.classList.remove("printing-club-data");
+      const s = document.getElementById("clubDataLandscapePrintStyle");
+      if (s) s.remove();
     }, 100);
   }
 
