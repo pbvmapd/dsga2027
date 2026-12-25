@@ -8472,7 +8472,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
             const ath = hasDataR ? runList[i] : null;
             bodyRowsR += `<tr>
               <td class="gs-sl">${i + 1}</td>
-              <td>${isHeat ? "" : (i < 8 ? i + 1 : "")}</td>
+              <td></td>
               <td class="gs-bib">${ath ? (ath.bib || "") : ""}</td>
               <td class="gs-photo-cell">${renderGsPhotoCell(ath)}</td>
               <td class="gs-name">${ath ? (ath.name || "") : ""}</td>
