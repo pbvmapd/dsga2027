@@ -1832,7 +1832,6 @@
 
   <div class="sync-bar">
     <button type="button" class="btn btn-warning btn-sm" onclick="lockAllSections()" title="Lock all 4 sections immediately">🔒 Lock All</button>
-    <button type="button" class="btn btn-slate btn-sm" onclick="openChangePasswordModal()" title="Change Admin Unlock Password">🔑 Password</button>
     <span id="globalSyncPill" class="sync-pill">Connecting Sheet...</span>
     <button class="btn btn-primary btn-sm" onclick="loadAllData()">↻ Sync Sheet</button>
   </div>
@@ -2659,6 +2658,7 @@
   const ENTRY_TAB = "ENTRY FORM 2027";
   const RESULT_TAB = "RESULT 2027";
   const ORDER_TAB = "ORDER OF EVENTS";
+  const PASSWORD_TAB = "PASSWORD";
 
   const PHOTO_FOLDER_ID = "1atQBWEWEWw8dTNHLlzR69xORaRgkP99b";
   const MASTER_SHEET_ID = "1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ";
@@ -2688,10 +2688,80 @@
     }
   }
 
+  async function syncPasswordToSheet(newPw) {
+    const url = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl().trim() : "";
+    if (!url) return false;
+    const payload = {
+      action: "savePassword",
+      sheetName: PASSWORD_TAB,
+      password: String(newPw || "")
+    };
+    try {
+      if (typeof postToAppsScript === "function") {
+        const res = await postToAppsScript(payload);
+        if (res && res.ok) return true;
+      }
+      const resp = await fetch(url, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      try {
+        const j = JSON.parse(text);
+        return j && j.status === "ok";
+      } catch (_) {
+        return resp.ok;
+      }
+    } catch (e) {
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+  }
+
+  async function restorePasswordFromSheet() {
+    const url = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl().trim() : "";
+    if (!url) return;
+    try {
+      const cbName = "dsgaPwCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      await new Promise((resolve) => {
+        const script = document.createElement("script");
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+        const timer = setTimeout(() => { cleanup(); resolve(); }, 5000);
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          cleanup();
+          if (data && data.status === "ok" && data.password) {
+            try { localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, String(data.password)); } catch (_) {}
+          }
+          resolve();
+        };
+        script.onerror = () => { clearTimeout(timer); cleanup(); resolve(); };
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = url + sep + "action=getPassword&callback=" + encodeURIComponent(cbName) + "&_ts=" + Date.now();
+        document.body.appendChild(script);
+      });
+    } catch (_) {}
+  }
+
   function setAdminPassword(newPw) {
     try {
       localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, newPw);
     } catch (e) {}
+    syncPasswordToSheet(newPw);
   }
 
   function saveCompetitionDates() {
@@ -9087,7 +9157,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     updateBibTypography();
     document.getElementById("appsScriptUrlInput").value = getAppsScriptUrl();
     updateSheetWriteStatusBadge();
-    loadAllData();
+    restorePasswordFromSheet().finally(() => loadAllData());
   });
 </script>
 </body>
