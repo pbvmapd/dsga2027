@@ -3241,9 +3241,17 @@
           if (!name || name.toUpperCase().includes("COMPETITOR") || name.toUpperCase().includes("DSGA") || name.toUpperCase().includes("CHAIRMAN CUP") || group === "GROUP") return;
           if (!rank) return;
 
-          const matchedOrder = eventOrder.find(
-            o => String(o.group || "").trim().toUpperCase() === group && areSameEvent(o.event, event)
-          );
+          // Results in RESULT 2027 are official FINAL results; prefer FINAL round over HEATS
+          // so paired serials (e.g. 11(H) vs 11(F)) always resolve consistently to 11(F) across devices.
+          const matchedOrder =
+            eventOrder.find(
+              o => String(o.group || "").trim().toUpperCase() === group &&
+                   areSameEvent(o.event, event) &&
+                   String(o.round || "FINAL").trim().toUpperCase() === "FINAL"
+            ) ||
+            eventOrder.find(
+              o => String(o.group || "").trim().toUpperCase() === group && areSameEvent(o.event, event)
+            );
           const resolvedSl = matchedOrder ? String(matchedOrder.sl) : "";
 
           parsedResults.push({
@@ -6738,11 +6746,18 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     }
   }
 
+  function normalizeBaseSerial(slVal) {
+    return String(slVal || "").trim().toUpperCase().replace(/\s*\([HF]\)\s*$/i, "");
+  }
+
   function getSavedEventSlSet() {
     const set = new Set();
     allMergedResults.forEach(r => {
       const sl = String(r.eventNo || "").trim().toUpperCase();
-      if (sl) set.add(sl);
+      if (!sl) return;
+      set.add(sl);
+      const base = normalizeBaseSerial(sl);
+      if (base) set.add(base);
     });
     return set;
   }
