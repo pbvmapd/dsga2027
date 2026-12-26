@@ -1900,6 +1900,9 @@
           <button type="button" class="btn btn-warning btn-sm" id="lockOrderBtn" onclick="toggleOrderLock()">🔒 Lock Order</button>
           <button class="btn btn-outline btn-sm" id="updateEntryBtn" onclick="updateFromEntryForm()">↻ Update from ENTRY FORM 2027</button>
           <button class="btn btn-primary btn-sm" id="addEventTopBtn" onclick="addEventRow()">+ Add Event</button>
+          <button type="button" class="btn btn-primary btn-sm" id="saveOrderSheetBtn" onclick="saveOrderToSheet(false)" title="Save Order of Events, Times & Triathlon Boxes to ORDER OF EVENTS worksheet">☁ Save Order to Sheet</button>
+          <button type="button" class="btn btn-warning btn-sm" id="restoreOrderSheetBtn" onclick="restoreOrderFromSheet(true)" title="Restore Order of Events, Times & Triathlon Boxes from ORDER OF EVENTS worksheet">⬇ Restore from Sheet</button>
+          <span id="orderSheetSyncBadge" class="badge badge-slate" style="padding:4px 8px;">Sheet: Idle</span>
           <button class="btn btn-success btn-sm" onclick="printCirculation()">🖨 Print Order (Circulation)</button>
         </div>
       </div>
@@ -2438,7 +2441,7 @@
       <div class="card-header">
         <div>
           <h2>Google Sheet Connection &amp; Two-Way Write Setup</h2>
-          <p>Connected Spreadsheet ID: <code>1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ</code> (Tabs: <code>ENTRY FORM 2027</code> &amp; <code>RESULT 2027</code>)</p>
+          <p>Connected Spreadsheet ID: <code>1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ</code> (Tabs: <code>ENTRY FORM 2027</code>, <code>RESULT 2027</code> &amp; <code>ORDER OF EVENTS</code>)</p>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
           <button type="button" class="btn btn-warning btn-sm" id="lockSettingsBtn" onclick="toggleSectionLock('settings')">🔒 Lock Sheet Sync Setup</button>
@@ -2655,6 +2658,7 @@
   const SHEET_ID = "1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ";
   const ENTRY_TAB = "ENTRY FORM 2027";
   const RESULT_TAB = "RESULT 2027";
+  const ORDER_TAB = "ORDER OF EVENTS";
 
   const PHOTO_FOLDER_ID = "1atQBWEWEWw8dTNHLlzR69xORaRgkP99b";
   const MASTER_SHEET_ID = "1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ";
@@ -2662,7 +2666,7 @@
   const MASTER_TAB = "MASTER";
 
   const STORAGE_KEYS = {
-    EVENT_ORDER: "dsga_2027_simple_order_v2_pdf",
+    EVENT_ORDER: "dsga_2027_simple_order_v3_pdf_times",
     ORDER_LOCKED: "dsga_2027_order_locked_v1",
     SECTION_LOCKS: "dsga_2027_section_locks_v1",
     ADMIN_PASSWORD: "dsga_2027_admin_password_v1",
@@ -3313,7 +3317,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "10:45 PM",
     "group": "WOMEN",
     "event": "5000M",
     "round": "FINAL",
@@ -3323,7 +3327,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "10:45 AM",
     "group": "20 Y BOYS",
     "event": "5000M",
     "round": "FINAL",
@@ -3333,7 +3337,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:00 AM",
     "group": "18 Y GIRLS",
     "event": "1000M",
     "round": "FINAL",
@@ -3343,7 +3347,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:25 AM",
     "group": "16 Y BOYS",
     "event": "1000W",
     "round": "FINAL",
@@ -3353,7 +3357,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:35 AM",
     "group": "WOMEN",
     "event": "100M",
     "round": "HEATS",
@@ -3363,7 +3367,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:50 AM",
     "group": "20 Y BOYS",
     "event": "100M",
     "round": "HEATS",
@@ -3373,9 +3377,9 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
-    "group": "16 Y BOYS",
-    "event": "60M",
+    "time": "12:10 AM",
+    "group": "18 Y GIRLS",
+    "event": "100M",
     "round": "HEATS",
     "triathlonNote": "",
     "sl": "7(H)"
@@ -3383,7 +3387,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:15 AM",
     "group": "14 Y GIRLS",
     "event": "TRIATHLON-A",
     "round": "FINAL",
@@ -3393,7 +3397,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:30 AM",
     "group": "14 Y GIRLS",
     "event": "TRIATHLON-B",
     "round": "FINAL",
@@ -3403,7 +3407,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "11:45 AM",
     "group": "14 Y GIRLS",
     "event": "TRIATHLON-C",
     "round": "FINAL",
@@ -3413,18 +3417,28 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
-    "group": "WOMEN",
-    "event": "400M",
-    "round": "FINAL",
+    "time": "12:30 PM",
+    "group": "16 Y BOYS",
+    "event": "60M",
+    "round": "HEATS",
     "triathlonNote": "",
-    "sl": "11"
+    "sl": "11(H)"
   },
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
-    "group": "20 Y BOYS",
+    "time": "2:15 PM",
+    "group": "16 Y BOYS",
+    "event": "60M",
+    "round": "FINAL",
+    "triathlonNote": "",
+    "sl": "11(F)"
+  },
+  {
+    "day": "DAY-1",
+    "type": "TRACK",
+    "time": "1:30 PM",
+    "group": "WOMEN",
     "event": "400M",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3433,8 +3447,8 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
-    "group": "18 Y GIRLS",
+    "time": "1:35 PM",
+    "group": "20 Y BOYS",
     "event": "400M",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3443,9 +3457,9 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
-    "group": "16 Y BOYS",
-    "event": "600M",
+    "time": "1:40 PM",
+    "group": "18 Y GIRLS",
+    "event": "400M",
     "round": "FINAL",
     "triathlonNote": "",
     "sl": "14"
@@ -3453,17 +3467,27 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
-    "group": "14 Y GIRLS",
-    "event": "TRIATHLON-C",
+    "time": "1:45 PM",
+    "group": "16 Y BOYS",
+    "event": "600M",
     "round": "FINAL",
-    "triathlonNote": "600 M",
+    "triathlonNote": "",
     "sl": "15"
   },
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "1:50 PM",
+    "group": "14 Y GIRLS",
+    "event": "TRIATHLON-C",
+    "round": "FINAL",
+    "triathlonNote": "600 M",
+    "sl": "16"
+  },
+  {
+    "day": "DAY-1",
+    "type": "TRACK",
+    "time": "2:00 PM",
     "group": "WOMEN",
     "event": "100M",
     "round": "FINAL",
@@ -3473,7 +3497,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:05 PM",
     "group": "20 Y BOYS",
     "event": "100M",
     "round": "FINAL",
@@ -3483,19 +3507,9 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:10 PM",
     "group": "18 Y GIRLS",
     "event": "100M",
-    "round": "FINAL",
-    "triathlonNote": "",
-    "sl": "16(F)"
-  },
-  {
-    "day": "DAY-1",
-    "type": "TRACK",
-    "time": "",
-    "group": "16 Y BOYS",
-    "event": "60M",
     "round": "FINAL",
     "triathlonNote": "",
     "sl": "7(F)"
@@ -3503,7 +3517,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:20 PM",
     "group": "WOMEN",
     "event": "800M",
     "round": "FINAL",
@@ -3513,7 +3527,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:25 PM",
     "group": "20 Y BOYS",
     "event": "800M",
     "round": "FINAL",
@@ -3523,7 +3537,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:30 PM",
     "group": "WOMEN",
     "event": "200M",
     "round": "HEATS",
@@ -3533,7 +3547,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:40 PM",
     "group": "20 Y BOYS",
     "event": "200M",
     "round": "HEATS",
@@ -3543,7 +3557,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "2:50 PM",
     "group": "18 Y GIRLS",
     "event": "200M",
     "round": "HEATS",
@@ -3553,7 +3567,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "3:00 PM",
     "group": "WOMEN",
     "event": "200M",
     "round": "FINAL",
@@ -3563,7 +3577,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "3:10 PM",
     "group": "20 Y BOYS",
     "event": "200M",
     "round": "FINAL",
@@ -3573,7 +3587,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "3:20 PM",
     "group": "18 Y GIRLS",
     "event": "200M",
     "round": "FINAL",
@@ -3583,7 +3597,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "3:50 PM",
     "group": "WOMEN",
     "event": "1500M",
     "round": "FINAL",
@@ -3593,7 +3607,7 @@
   {
     "day": "DAY-1",
     "type": "TRACK",
-    "time": "",
+    "time": "3:50 PM",
     "group": "20 Y BOYS",
     "event": "1500M",
     "round": "FINAL",
@@ -3602,29 +3616,19 @@
   },
   {
     "day": "DAY-1",
-    "type": "TRACK",
-    "time": "",
-    "group": "14 Y GIRLS",
-    "event": "TRIATHLON-A",
+    "type": "FIELD",
+    "time": "10:45 AM",
+    "group": "WOMEN",
+    "event": "JAVELIN",
     "round": "FINAL",
-    "triathlonNote": "LONG JUMP",
+    "triathlonNote": "",
     "sl": "24"
   },
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y GIRLS",
-    "event": "100M",
-    "round": "HEATS",
-    "triathlonNote": "",
-    "sl": "16(H)"
-  },
-  {
-    "day": "DAY-1",
-    "type": "FIELD",
-    "time": "",
-    "group": "WOMEN",
+    "time": "11:45 AM",
+    "group": "20 Y BOYS",
     "event": "JAVELIN",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3633,8 +3637,8 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "20 Y BOYS",
+    "time": "12:45 PM",
+    "group": "18 Y GIRLS",
     "event": "JAVELIN",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3643,8 +3647,8 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y GIRLS",
+    "time": "1:45 PM",
+    "group": "16 Y BOYS",
     "event": "JAVELIN",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3653,7 +3657,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "3:30 PM",
     "group": "14 Y GIRLS",
     "event": "KIDS JAVELIN",
     "round": "FINAL",
@@ -3663,27 +3667,27 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y BOYS",
-    "event": "JAVELIN",
+    "time": "10:45 AM",
+    "group": "14 Y GIRLS",
+    "event": "TRIATHLON-B",
     "round": "FINAL",
-    "triathlonNote": "",
+    "triathlonNote": "SHOT PUT",
     "sl": "29"
   },
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "14 Y GIRLS",
-    "event": "TRIATHLON-B",
+    "time": "11:50 AM",
+    "group": "16 Y BOYS",
+    "event": "SHOT PUT",
     "round": "FINAL",
-    "triathlonNote": "SHOT PUT",
+    "triathlonNote": "",
     "sl": "30"
   },
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "12:30 PM",
     "group": "18 Y GIRLS",
     "event": "SHOT PUT",
     "round": "FINAL",
@@ -3693,7 +3697,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "1:00 PM",
     "group": "20 Y BOYS",
     "event": "SHOT PUT",
     "round": "FINAL",
@@ -3703,7 +3707,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "1:45 PM",
     "group": "WOMEN",
     "event": "SHOT PUT",
     "round": "FINAL",
@@ -3713,9 +3717,9 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y BOYS",
-    "event": "SHOT PUT",
+    "time": "11:00 AM",
+    "group": "20 Y BOYS",
+    "event": "DISCUS THROW",
     "round": "FINAL",
     "triathlonNote": "",
     "sl": "34"
@@ -3723,8 +3727,8 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "WOMEN",
+    "time": "11:50 AM",
+    "group": "18 Y GIRLS",
     "event": "DISCUS THROW",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3733,8 +3737,8 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "20 Y BOYS",
+    "time": "12:20 PM",
+    "group": "WOMEN",
     "event": "DISCUS THROW",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3743,28 +3747,28 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y GIRLS",
-    "event": "DISCUS THROW",
+    "time": "11:00 AM",
+    "group": "14 Y GIRLS",
+    "event": "TRIATHLON-A",
     "round": "FINAL",
-    "triathlonNote": "",
+    "triathlonNote": "HIGH JUMP",
     "sl": "37"
   },
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "14 Y GIRLS",
-    "event": "TRIATHLON-A",
+    "time": "11:45 AM",
+    "group": "16 Y BOYS",
+    "event": "HIGH JUMP",
     "round": "FINAL",
-    "triathlonNote": "HIGH JUMP",
+    "triathlonNote": "",
     "sl": "38"
   },
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y BOYS",
+    "time": "12:30 PM",
+    "group": "18 Y GIRLS",
     "event": "HIGH JUMP",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3773,8 +3777,8 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y GIRLS",
+    "time": "1:00 PM",
+    "group": "20 Y BOYS",
     "event": "HIGH JUMP",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3783,8 +3787,8 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "20 Y BOYS",
+    "time": "1:40 PM",
+    "group": "WOMEN",
     "event": "HIGH JUMP",
     "round": "FINAL",
     "triathlonNote": "",
@@ -3793,17 +3797,17 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
-    "group": "WOMEN",
-    "event": "HIGH JUMP",
+    "time": "11:00 AM",
+    "group": "14 Y GIRLS",
+    "event": "TRIATHLON-A",
     "round": "FINAL",
-    "triathlonNote": "",
+    "triathlonNote": "LONG JUMP",
     "sl": "42"
   },
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "11:55 AM",
     "group": "14 Y GIRLS",
     "event": "TRIATHLON-B",
     "round": "FINAL",
@@ -3813,7 +3817,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "12:30 PM",
     "group": "14 Y GIRLS",
     "event": "TRIATHLON-C",
     "round": "FINAL",
@@ -3823,7 +3827,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "1:00 PM",
     "group": "16 Y BOYS",
     "event": "LONG JUMP",
     "round": "FINAL",
@@ -3833,7 +3837,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "1:30 PM",
     "group": "18 Y GIRLS",
     "event": "LONG JUMP",
     "round": "FINAL",
@@ -3843,7 +3847,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "2:00 PM",
     "group": "20 Y BOYS",
     "event": "LONG JUMP",
     "round": "FINAL",
@@ -3853,7 +3857,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "2:30 PM",
     "group": "WOMEN",
     "event": "LONG JUMP",
     "round": "FINAL",
@@ -3863,7 +3867,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "3:00 PM",
     "group": "20 Y BOYS",
     "event": "TRIPLE JUMP",
     "round": "FINAL",
@@ -3873,7 +3877,7 @@
   {
     "day": "DAY-1",
     "type": "FIELD",
-    "time": "",
+    "time": "3:30 PM",
     "group": "WOMEN",
     "event": "TRIPLE JUMP",
     "round": "HEATS",
@@ -3883,7 +3887,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "10:45 AM",
     "group": "MEN",
     "event": "5000M",
     "round": "FINAL",
@@ -3893,7 +3897,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "10:45 AM",
     "group": "20 Y GIRLS",
     "event": "5000M",
     "round": "FINAL",
@@ -3903,7 +3907,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:15 AM",
     "group": "18 Y BOYS",
     "event": "1000M",
     "round": "FINAL",
@@ -3913,7 +3917,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:25 AM",
     "group": "16 Y GIRLS",
     "event": "1000W",
     "round": "FINAL",
@@ -3923,7 +3927,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:35 AM",
     "group": "MEN",
     "event": "100M",
     "round": "HEATS",
@@ -3933,7 +3937,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:50 AM",
     "group": "20 Y GIRLS",
     "event": "100M",
     "round": "HEATS",
@@ -3943,7 +3947,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "12:10 PM",
     "group": "18 Y BOYS",
     "event": "100M",
     "round": "HEATS",
@@ -3953,19 +3957,19 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
-    "group": "16 Y GIRLS",
-    "event": "60M",
-    "round": "HEATS",
-    "triathlonNote": "",
-    "sl": "58(H)"
+    "time": "11:15 AM",
+    "group": "14 Y BOYS",
+    "event": "TRIATHLON-A",
+    "round": "FINAL",
+    "triathlonNote": "60 M",
+    "sl": "58"
   },
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:30 AM",
     "group": "14 Y BOYS",
-    "event": "TRIATHLON-A",
+    "event": "TRIATHLON-B",
     "round": "FINAL",
     "triathlonNote": "60 M",
     "sl": "59"
@@ -3973,9 +3977,9 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:45 AM",
     "group": "14 Y BOYS",
-    "event": "TRIATHLON-B",
+    "event": "TRIATHLON-C",
     "round": "FINAL",
     "triathlonNote": "60 M",
     "sl": "60"
@@ -3983,17 +3987,27 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
-    "group": "14 Y BOYS",
-    "event": "TRIATHLON-C",
-    "round": "FINAL",
-    "triathlonNote": "60 M",
-    "sl": "61"
+    "time": "12:30 PM",
+    "group": "16 Y GIRLS",
+    "event": "60M",
+    "round": "HEATS",
+    "triathlonNote": "",
+    "sl": "61(H)"
   },
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:15 PM",
+    "group": "16 Y GIRLS",
+    "event": "60M",
+    "round": "FINAL",
+    "triathlonNote": "",
+    "sl": "61(F)"
+  },
+  {
+    "day": "DAY-2",
+    "type": "TRACK",
+    "time": "1:30 PM",
     "group": "MEN",
     "event": "400M",
     "round": "HEATS",
@@ -4003,7 +4017,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "1:35 PM",
     "group": "20 Y GIRLS",
     "event": "400M",
     "round": "FINAL",
@@ -4013,7 +4027,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "1:40 PM",
     "group": "18 Y BOYS",
     "event": "400M",
     "round": "HEATS",
@@ -4023,7 +4037,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "1:45 PM",
     "group": "16 Y GIRLS",
     "event": "600M",
     "round": "HEATS",
@@ -4033,17 +4047,17 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "1:50 PM",
     "group": "14 Y BOYS",
     "event": "TRIATHLON-C",
-    "round": "HEATS",
+    "round": "FINAL",
     "triathlonNote": "600 M",
     "sl": "66"
   },
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:00 PM",
     "group": "MEN",
     "event": "100M",
     "round": "FINAL",
@@ -4053,7 +4067,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:05 PM",
     "group": "20 Y GIRLS",
     "event": "100M",
     "round": "FINAL",
@@ -4063,7 +4077,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:10 PM",
     "group": "18 Y BOYS",
     "event": "100M",
     "round": "FINAL",
@@ -4073,17 +4087,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
-    "group": "16 Y GIRLS",
-    "event": "60M",
-    "round": "FINAL",
-    "triathlonNote": "",
-    "sl": "58(F)"
-  },
-  {
-    "day": "DAY-2",
-    "type": "TRACK",
-    "time": "",
+    "time": "2:20 PM",
     "group": "MEN",
     "event": "800M",
     "round": "FINAL",
@@ -4093,7 +4097,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:25 PM",
     "group": "20 Y GIRLS",
     "event": "800M",
     "round": "FINAL",
@@ -4103,7 +4107,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:30 PM",
     "group": "MEN",
     "event": "200M",
     "round": "HEATS",
@@ -4113,7 +4117,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:40 PM",
     "group": "20 Y GIRLS",
     "event": "200M",
     "round": "HEATS",
@@ -4123,7 +4127,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "2:50 PM",
     "group": "18 Y BOYS",
     "event": "200M",
     "round": "HEATS",
@@ -4133,7 +4137,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "3:00 PM",
     "group": "MEN",
     "event": "200M",
     "round": "FINAL",
@@ -4143,7 +4147,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "3:10 PM",
     "group": "20 Y GIRLS",
     "event": "200M",
     "round": "FINAL",
@@ -4153,7 +4157,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "3:20 PM",
     "group": "18 Y BOYS",
     "event": "200M",
     "round": "FINAL",
@@ -4163,7 +4167,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "3:50 PM",
     "group": "MEN",
     "event": "1500M",
     "round": "FINAL",
@@ -4173,7 +4177,7 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "3:50 PM",
     "group": "20 Y GIRLS",
     "event": "1500M",
     "round": "FINAL",
@@ -4183,18 +4187,28 @@
   {
     "day": "DAY-2",
     "type": "TRACK",
-    "time": "",
+    "time": "11:30 AM",
     "group": "14 Y BOYS",
     "event": "TRIATHLON-B",
     "round": "FINAL",
     "triathlonNote": "SHOT PUT",
+    "sl": "80"
+  },
+  {
+    "day": "DAY-2",
+    "type": "FIELD",
+    "time": "10:45 AM",
+    "group": "MEN",
+    "event": "JAVELIN",
+    "round": "FINAL",
+    "triathlonNote": "",
     "sl": "74"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "MEN",
+    "time": "11:45 AM",
+    "group": "20 Y GIRLS",
     "event": "JAVELIN",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4203,8 +4217,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "20 Y GIRLS",
+    "time": "12:30 PM",
+    "group": "18 Y BOYS",
     "event": "JAVELIN",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4213,8 +4227,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y BOYS",
+    "time": "1:10 PM",
+    "group": "16 Y GIRLS",
     "event": "JAVELIN",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4223,7 +4237,7 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "1:40 PM",
     "group": "14 Y BOYS",
     "event": "KIDS JAVELIN",
     "round": "FINAL",
@@ -4233,9 +4247,9 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y GIRLS",
-    "event": "JAVELIN",
+    "time": "10:45 AM",
+    "group": "18 Y BOYS",
+    "event": "SHOT PUT",
     "round": "FINAL",
     "triathlonNote": "",
     "sl": "79"
@@ -4243,18 +4257,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y BOYS",
-    "event": "SHOT PUT",
-    "round": "FINAL",
-    "triathlonNote": "",
-    "sl": "80"
-  },
-  {
-    "day": "DAY-2",
-    "type": "FIELD",
-    "time": "",
-    "group": "20 Y GIRLS",
+    "time": "12:45 PM",
+    "group": "MEN",
     "event": "SHOT PUT",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4263,8 +4267,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "MEN",
+    "time": "1:20 PM",
+    "group": "16 Y GIRLS",
     "event": "SHOT PUT",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4273,8 +4277,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y GIRLS",
+    "time": "2:00 PM",
+    "group": "20 Y GIRLS",
     "event": "SHOT PUT",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4283,8 +4287,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "MEN",
+    "time": "10:45 AM",
+    "group": "20 Y GIRLS",
     "event": "DISCUS THROW",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4293,8 +4297,8 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "20 Y GIRLS",
+    "time": "11:30 AM",
+    "group": "MEN",
     "event": "DISCUS THROW",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4303,7 +4307,7 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "12:10 PM",
     "group": "18 Y BOYS",
     "event": "DISCUS THROW",
     "round": "FINAL",
@@ -4313,27 +4317,27 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "14 Y BOYS",
-    "event": "TRIATHLON-A",
+    "time": "11:00 AM",
+    "group": "16 Y GIRLS",
+    "event": "HIGH JUMP",
     "round": "FINAL",
-    "triathlonNote": "HIGH JUMP",
+    "triathlonNote": "",
     "sl": "87"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y GIRLS",
-    "event": "HIGH JUMP",
+    "time": "11:40 AM",
+    "group": "14 Y BOYS",
+    "event": "TRIATHLON-A",
     "round": "FINAL",
-    "triathlonNote": "",
+    "triathlonNote": "HIGH JUMP",
     "sl": "88"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "12:10 PM",
     "group": "18 Y BOYS",
     "event": "HIGH JUMP",
     "round": "FINAL",
@@ -4343,7 +4347,7 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "12:45 PM",
     "group": "20 Y GIRLS",
     "event": "HIGH JUMP",
     "round": "FINAL",
@@ -4353,7 +4357,7 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "1:10 PM",
     "group": "MEN",
     "event": "HIGH JUMP",
     "round": "FINAL",
@@ -4363,29 +4367,29 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "14 Y BOYS",
-    "event": "TRIATHLON-A",
+    "time": "11:00 AM",
+    "group": "16 Y GIRLS",
+    "event": "LONG JUMP",
     "round": "FINAL",
-    "triathlonNote": "LONG JUMP",
+    "triathlonNote": "",
     "sl": "92"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "14 Y BOYS",
-    "event": "TRIATHLON-B",
+    "time": "11:50 AM",
+    "group": "18 Y BOYS",
+    "event": "LONG JUMP",
     "round": "FINAL",
-    "triathlonNote": "LONG JUMP",
+    "triathlonNote": "",
     "sl": "93"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "12:30 PM",
     "group": "14 Y BOYS",
-    "event": "TRIATHLON-C",
+    "event": "TRIATHLON-A",
     "round": "FINAL",
     "triathlonNote": "LONG JUMP",
     "sl": "94"
@@ -4393,18 +4397,18 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "16 Y GIRLS",
-    "event": "LONG JUMP",
+    "time": "12:45 PM",
+    "group": "14 Y BOYS",
+    "event": "TRIATHLON-B",
     "round": "FINAL",
-    "triathlonNote": "",
+    "triathlonNote": "LONG JUMP",
     "sl": "95"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "18 Y BOYS",
+    "time": "1:00 PM",
+    "group": "20 Y GIRLS",
     "event": "LONG JUMP",
     "round": "FINAL",
     "triathlonNote": "",
@@ -4413,17 +4417,17 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
-    "group": "20 Y GIRLS",
-    "event": "LONG JUMP",
+    "time": "1:20 PM",
+    "group": "14 Y BOYS",
+    "event": "TRIATHLON-C",
     "round": "FINAL",
-    "triathlonNote": "",
+    "triathlonNote": "LONG JUMP",
     "sl": "97"
   },
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "2:00 PM",
     "group": "MEN",
     "event": "LONG JUMP",
     "round": "FINAL",
@@ -4433,7 +4437,7 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "2:30 PM",
     "group": "20 Y GIRLS",
     "event": "TRIPLE JUMP",
     "round": "FINAL",
@@ -4443,7 +4447,7 @@
   {
     "day": "DAY-2",
     "type": "FIELD",
-    "time": "",
+    "time": "3:00 PM",
     "group": "MEN",
     "event": "TRIPLE JUMP",
     "round": "FINAL",
@@ -4710,6 +4714,159 @@
     });
   }
 
+  let orderSheetSaveTimer = null;
+
+  function setOrderSheetStatus(text, badgeClass) {
+    const el = document.getElementById("orderSheetSyncBadge");
+    if (el) {
+      el.textContent = text;
+      el.className = "badge " + (badgeClass || "badge-slate");
+    }
+  }
+
+  function scheduleOrderSheetSync() {
+    const scriptUrl = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl() : "";
+    if (!scriptUrl) {
+      setOrderSheetStatus("Sheet: Set Web App URL", "badge-amber");
+      return;
+    }
+    setOrderSheetStatus("Sheet: Saving...", "badge-amber");
+    if (orderSheetSaveTimer) clearTimeout(orderSheetSaveTimer);
+    orderSheetSaveTimer = setTimeout(() => {
+      saveOrderToSheet(true);
+    }, 1200);
+  }
+
+  
+  function normalizeRemarksValue(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return "";
+    if (/\btrial\b/i.test(raw) || raw.toUpperCase() === "TRIAL") return "TRIAL";
+    return raw;
+  }
+
+  async function saveOrderToSheet(isSilent = false) {
+    const scriptUrl = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl() : "";
+    if (!scriptUrl) {
+      if (!isSilent) alert("Please set your Google Apps Script Web App URL in Tab 8 (Sheet Sync Setup) first.");
+      setOrderSheetStatus("Sheet: No URL", "badge-amber");
+      return;
+    }
+    enforceFixedSerials();
+    const payload = {
+      action: "saveOrderOfEvents",
+      sheetName: ORDER_TAB,
+      rows: eventOrder.map((r, idx) => ({
+        sl: String(r.sl || (idx + 1)),
+        day: String(r.day || "DAY-1"),
+        type: String(r.type || "TRACK"),
+        time: String(r.time || ""),
+        group: String(r.group || "").trim().toUpperCase(),
+        event: String(r.event || "").trim().toUpperCase(),
+        round: String(r.round || "FINAL"),
+        triathlonNote: String(r.triathlonNote || ""),
+        manualBibs: String(r.manualBibs || "")
+      }))
+    };
+
+    try {
+      setOrderSheetStatus("Sheet: Saving...", "badge-amber");
+      const resp = await fetch(scriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      let ok = resp.ok;
+      try {
+        const json = JSON.parse(text);
+        if (json && json.status === "ok") ok = true;
+        else if (json && json.status === "error") ok = false;
+      } catch (e) {}
+      if (ok) {
+        setOrderSheetStatus("Sheet: Saved ✓", "badge-green");
+        if (!isSilent) alert("Order of Events (including times & boxes) saved permanently to Google Sheet tab: " + ORDER_TAB);
+      } else {
+        setOrderSheetStatus("Sheet: Save Error", "badge-amber");
+        if (!isSilent) alert("Failed to save Order of Events to Google Sheet: " + text);
+      }
+    } catch (err) {
+      console.error("saveOrderToSheet error:", err);
+      setOrderSheetStatus("Sheet: Error", "badge-amber");
+      if (!isSilent) alert("Network error while saving Order of Events to Google Sheet.");
+    }
+  }
+
+  async function restoreOrderFromSheet(askConfirm = true) {
+    if (askConfirm && !confirm("Restore Order of Events, Times & Triathlon Boxes from the Google Sheet tab '" + ORDER_TAB + "'?\nThis will replace your current local view.")) {
+      return;
+    }
+    setOrderSheetStatus("Sheet: Restoring...", "badge-amber");
+    try {
+      const resOrder = await fetchSheetQuery(SHEET_ID, ORDER_TAB, "SELECT A,B,C,D,E,F,G,H,I");
+      if (!resOrder || !resOrder.table || !resOrder.table.rows || resOrder.table.rows.length === 0) {
+        setOrderSheetStatus("Sheet: Empty", "badge-amber");
+        if (askConfirm) alert("No saved rows found in the '" + ORDER_TAB + "' worksheet yet.");
+        return false;
+      }
+
+      const restored = [];
+      resOrder.table.rows.forEach((row, idx) => {
+        const c = row.c || [];
+        const sl = getCellText(c[0]).trim();
+        const day = getCellText(c[1]).trim().toUpperCase();
+        const type = getCellText(c[2]).trim().toUpperCase();
+        const time = getCellText(c[3]).trim();
+        const group = getCellText(c[4]).trim().toUpperCase();
+        const event = normalizeEventName(getCellText(c[5]));
+        const round = getCellText(c[6]).trim().toUpperCase() || "FINAL";
+        const triathlonNote = getCellText(c[7]).trim();
+        const manualBibs = getCellText(c[8]).trim();
+
+        // Skip header row
+        if (sl.toUpperCase() === "SL" || day === "DAY" || group === "GROUP") return;
+        if (!group && !event) return;
+
+        restored.push({
+          sl: sl || String(restored.length + 1),
+          day: day || "DAY-1",
+          type: type || (isFieldEvent(event) ? "FIELD" : "TRACK"),
+          time,
+          group,
+          event,
+          round,
+          triathlonNote,
+          manualBibs
+        });
+      });
+
+      if (restored.length === 0) {
+        setOrderSheetStatus("Sheet: Empty", "badge-amber");
+        if (askConfirm) alert("The '" + ORDER_TAB + "' worksheet has no valid event rows yet.");
+        return false;
+      }
+
+      eventOrder = restored;
+      enforceFixedSerials();
+      try {
+        localStorage.setItem(STORAGE_KEYS.EVENT_ORDER, JSON.stringify(eventOrder));
+      } catch (e) {}
+      refreshOrderFilterOptions();
+      refreshEventSlDatalist();
+      renderOrderTable();
+      if (typeof populateGsEventDropdowns === "function") populateGsEventDropdowns();
+      if (typeof renderClubDataTable === "function") renderClubDataTable();
+      setOrderSheetStatus("Sheet: Restored (" + eventOrder.length + ")", "badge-green");
+      if (askConfirm) alert("Successfully restored " + eventOrder.length + " event rows from '" + ORDER_TAB + "' worksheet!");
+      return true;
+    } catch (err) {
+      console.error("restoreOrderFromSheet error:", err);
+      setOrderSheetStatus("Sheet: Restore Error", "badge-amber");
+      if (askConfirm) alert("Could not read '" + ORDER_TAB + "' worksheet. Make sure the tab exists and is shared.");
+      return false;
+    }
+  }
+
   function saveOrderLocal() {
     enforceFixedSerials();
     try {
@@ -4719,6 +4876,7 @@
     refreshEventSlDatalist();
     if (typeof populateGsEventDropdowns === 'function') populateGsEventDropdowns();
     if (typeof renderClubDataTable === 'function') renderClubDataTable();
+    scheduleOrderSheetSync();
   }
 
   async function updateFromEntryForm() {
