@@ -3266,6 +3266,18 @@
         });
       }
       sheetResults = parsedResults;
+
+      // Cross-device sheet-authoritative reflection:
+      // If RESULT 2027 fetched cleanly and has 0 rows, clear stale local/synced results
+      // so devices/sessions match the empty sheet instead of showing leftover previous data.
+      if (resResult && resResult.table && parsedResults.length === 0) {
+        try {
+          localPendingResults = [];
+          localStorage.removeItem(STORAGE_KEYS.LOCAL_RESULTS);
+          localStorage.removeItem(STORAGE_KEYS.DELETED_RESULTS);
+        } catch (e) {}
+      }
+
       // Two-way reflection: ensure rows currently present on RESULT 2027 are not hidden by stale local tombstones
       if (sheetResults.length > 0 && typeof getDeletedResultsSet === "function" && typeof saveDeletedResultsSet === "function") {
         const delSet = getDeletedResultsSet();
