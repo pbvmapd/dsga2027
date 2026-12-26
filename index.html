@@ -399,7 +399,38 @@
     border-radius: 7px;
     font-size: 12px;
     line-height: 1.5;
-    min-height: 82px;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .auto-preview-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .auto-preview-photo {
+    flex: 0 0 auto;
+    width: 60px;
+    height: 74px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 2px;
+  }
+  .auto-preview-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   /* Admin Password Modal */
@@ -3184,14 +3215,20 @@
 
       // Parse RESULT 2027 tab (A=GROUP, B=EVENTS, C=RANK, D=BIB NO., E=SCORE, H=COMPETITOR, I=DOB, J=FATHER, K=REG NO., M=CLUB, N=REMARKS)
       const parsedResults = [];
-      const rankNormMap = { "1": "1ST", "2": "2ND", "3": "3RD", "1ST": "1ST", "2ND": "2ND", "3RD": "3RD" };
+      const normalizeRankLabel = (raw) => {
+        const s = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (s === "1" || s === "1ST" || s === "FIRST") return "1ST";
+        if (s === "2" || s === "2ND" || s === "SECOND") return "2ND";
+        if (s === "3" || s === "3RD" || s === "THIRD") return "3RD";
+        return "";
+      };
       if (resResult && resResult.table) {
         (resResult.table.rows || []).forEach((row, rIdx) => {
           const c = row.c || [];
           const group = getCellText(c[0]).trim().replace(/\s+/g, " ").toUpperCase();
           const event = normalizeEventName(getCellText(c[1]));
-          const rawRank = getCellText(c[2]).trim().toUpperCase();
-          const rank = rankNormMap[rawRank] || "";
+          const rawRank = getCellText(c[2]).trim();
+          const rank = normalizeRankLabel(rawRank);
           const bib = getCellText(c[3]).replace(/\.0$/, "").trim();
           const score = getCellText(c[4]).trim();
           const name = getCellText(c[7]).trim();
@@ -6842,11 +6879,19 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       warningBanner = `<div style="background:#fef3c7; color:#92400e; padding:3px 6px; border-radius:4px; font-weight:700; margin-bottom:4px;">⚠️ Mismatch: BIB ${ath.bib} is in ${ath.group} (${ath.eventsRaw}), NOT ${targetG} ${targetE}!</div>`;
     }
 
+    const photoUrls = typeof resolvePhotoUrlsForReg === "function" ? resolvePhotoUrlsForReg(ath.regKey) : [];
+    const photoHtml = photoUrls.length > 0
+      ? `<div class="auto-preview-photo"><img src="${photoUrls[0]}" alt="${ath.name}" data-fallbacks="${encodeURIComponent(JSON.stringify(photoUrls.slice(1)))}" onerror="(function(img){var fb=[];try{fb=JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks')||'[]'));}catch(e){}if(fb.length>0){var next=fb.shift();img.setAttribute('data-fallbacks',encodeURIComponent(JSON.stringify(fb)));img.src=next;}else{img.parentElement.innerHTML='No Photo';}})(this)"></div>`
+      : `<div class="auto-preview-photo">No Photo</div>`;
+
     previewEl.innerHTML = `
-      ${warningBanner}
-      <div style="font-weight:800; color:#0f172a; font-size:13px;">${ath.name} <span class="badge badge-blue">${ath.group}</span></div>
-      <div><strong>Father:</strong> ${ath.father || '-'} &nbsp;|&nbsp; <strong>DOB:</strong> ${ath.dob || '-'}</div>
-      <div><strong>Reg No:</strong> ${ath.regNo || '-'} &nbsp;|&nbsp; <strong>Club:</strong> ${ath.club || '-'}</div>
+      <div class="auto-preview-text">
+        ${warningBanner}
+        <div style="font-weight:800; color:#0f172a; font-size:13px;">${ath.name} <span class="badge badge-blue">${ath.group}</span></div>
+        <div><strong>Father:</strong> ${ath.father || '-'} &nbsp;|&nbsp; <strong>DOB:</strong> ${ath.dob || '-'}</div>
+        <div><strong>Reg No:</strong> ${ath.regNo || '-'} &nbsp;|&nbsp; <strong>Club:</strong> ${ath.club || '-'}</div>
+      </div>
+      ${photoHtml}
     `;
   }
 
@@ -7168,15 +7213,23 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     const deletedSet = getDeletedResultsSet();
     const map = new Map();
 
+    // Build a lookup of sheet events (GROUP||EVENT) so stale unsynced local rows
+    // from another device for an event already in RESULT 2027 don't cause drift
+    const sheetEventsSet = new Set();
     sheetResults.forEach(r => {
+      const ge = `${String(r.group || "").trim().toUpperCase()}||${normalizeEventName(r.event)}`;
+      if (ge !== "||") sheetEventsSet.add(ge);
       const key = makeResultUniqueKey(r);
       if (deletedSet.has(key)) return;
       map.set(key, { ...r, syncStatus: "In Google Sheet" });
     });
 
+    // Keep only local rows that are actually confirmed synced OR belong to events not yet on RESULT 2027
+    const prunedLocal = [];
     localPendingResults.forEach(r => {
       const key = makeResultUniqueKey(r);
       if (deletedSet.has(key)) return;
+      const ge = `${String(r.group || "").trim().toUpperCase()}||${normalizeEventName(r.event)}`;
       const existingSheet = map.get(key);
       if (existingSheet) {
         map.set(key, {
@@ -7186,32 +7239,52 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
           remarks: existingSheet.remarks || r.remarks || "",
           syncStatus: "In Google Sheet"
         });
+        prunedLocal.push({ ...r, syncedToSheet: true });
+      } else if (sheetEventsSet.has(ge)) {
+        // Event already exists in RESULT 2027 on the sheet, so drop stale unconfirmed local draft
+        return;
+      } else if (r.syncedToSheet) {
+        map.set(key, { ...r, syncStatus: "Synced to Sheet" });
+        prunedLocal.push(r);
       } else {
-        map.set(key, {
-          ...r,
-          syncStatus: r.syncedToSheet ? "Synced to Sheet" : "Saved Locally (Ready to Sync)"
-        });
+        map.set(key, { ...r, syncStatus: "Saved Locally (Ready to Sync)" });
+        prunedLocal.push(r);
       }
     });
 
-    const rankWeight = { "1ST": 1, "2ND": 2, "3RD": 3 };
-    const mergedList = Array.from(map.values());
+    if (prunedLocal.length !== localPendingResults.length) {
+      localPendingResults = prunedLocal;
+      saveLocalPendingResults();
+    }
 
-    // Sorted by Event SL / Age Group / Rank for Certificates & Sheet sync
+    const rankWeight = { "1ST": 1, "2ND": 2, "3RD": 3 };
+    const getRankWeight = (rk) => {
+      const s = String(rk || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (s === "1" || s === "1ST" || s === "FIRST") return 1;
+      if (s === "2" || s === "2ND" || s === "SECOND") return 2;
+      if (s === "3" || s === "3RD" || s === "THIRD") return 3;
+      return rankWeight[s] || 9;
+    };
+    const mergedList = Array.from(map.values()).map(r => {
+      const rw = getRankWeight(r.rank);
+      const normRank = rw === 1 ? "1ST" : rw === 2 ? "2ND" : rw === 3 ? "3RD" : String(r.rank || "").trim().toUpperCase();
+      return { ...r, rank: normRank };
+    });
+
+    // Sorted by Age Group -> Event -> Rank (1ST, 2ND, 3RD) -> BIB for Certificates & Sheet sync
     allMergedResults = [...mergedList].sort((a, b) => {
-      const ia = AGE_ORDER.indexOf(a.group);
-      const ib = AGE_ORDER.indexOf(b.group);
+      const ga = String(a.group || "").trim().toUpperCase();
+      const gb = String(b.group || "").trim().toUpperCase();
+      const ia = AGE_ORDER.indexOf(ga);
+      const ib = AGE_ORDER.indexOf(gb);
       if (ia !== -1 && ib !== -1 && ia !== ib) return ia - ib;
       if (ia !== -1 && ib === -1) return -1;
       if (ia === -1 && ib !== -1) return 1;
-      const gCmp = String(a.group || "").localeCompare(String(b.group || ""));
+      const gCmp = ga.localeCompare(gb);
       if (gCmp !== 0) return gCmp;
-      const na = parseInt(a.eventNo, 10);
-      const nb = parseInt(b.eventNo, 10);
-      if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
       const evCmp = String(a.event || "").localeCompare(String(b.event || ""));
       if (evCmp !== 0) return evCmp;
-      const rw = (rankWeight[a.rank] || 9) - (rankWeight[b.rank] || 9);
+      const rw = getRankWeight(a.rank) - getRankWeight(b.rank);
       if (rw !== 0) return rw;
       return (parseInt(a.bib, 10) || 0) - (parseInt(b.bib, 10) || 0);
     });
@@ -7229,7 +7302,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       if (gCmp !== 0) return gCmp;
       const evCmp = String(a.event || "").localeCompare(String(b.event || ""));
       if (evCmp !== 0) return evCmp;
-      const rw = (rankWeight[a.rank] || 9) - (rankWeight[b.rank] || 9);
+      const rw = getRankWeight(a.rank) - getRankWeight(b.rank);
       if (rw !== 0) return rw;
       return (parseInt(a.bib, 10) || 0) - (parseInt(b.bib, 10) || 0);
     });
