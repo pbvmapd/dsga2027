@@ -2817,6 +2817,15 @@
     } else if (tabId === "tab-certificates") {
       populateBibGenDropdowns();
       renderBibSheets();
+      (function() {
+        const sel = document.getElementById("resTableGroupFilter");
+        if (sel) {
+          const prev = sel.value || "ALL";
+          const groups = [...new Set(allMergedResults.map(r => String(r.group || "").trim().toUpperCase()).filter(Boolean))].sort();
+          sel.innerHTML = '<option value="ALL">All Groups</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join("");
+          if (groups.includes(prev)) sel.value = prev;
+        }
+      })();
       populateCertDropdowns(allMergedResults);
       renderCertificates();
       populateAllListDropdowns();
@@ -3173,14 +3182,16 @@
       refreshOrderFilterOptions();
       renderOrderTable();
 
-      // Parse RESULT 2027 tab (A=GROUP, B=EVENTS, C=RANK, D=BIB NO., E=SCORE, H=COMPETITOR, I=DOB, J=FATHER, K=REG NO., M=CLUB)
+      // Parse RESULT 2027 tab (A=GROUP, B=EVENTS, C=RANK, D=BIB NO., E=SCORE, H=COMPETITOR, I=DOB, J=FATHER, K=REG NO., M=CLUB, N=REMARKS)
       const parsedResults = [];
+      const rankNormMap = { "1": "1ST", "2": "2ND", "3": "3RD", "1ST": "1ST", "2ND": "2ND", "3RD": "3RD" };
       if (resResult && resResult.table) {
         (resResult.table.rows || []).forEach((row, rIdx) => {
           const c = row.c || [];
           const group = getCellText(c[0]).trim().replace(/\s+/g, " ").toUpperCase();
           const event = normalizeEventName(getCellText(c[1]));
-          const rank = getCellText(c[2]).trim().toUpperCase();
+          const rawRank = getCellText(c[2]).trim().toUpperCase();
+          const rank = rankNormMap[rawRank] || "";
           const bib = getCellText(c[3]).replace(/\.0$/, "").trim();
           const score = getCellText(c[4]).trim();
           const name = getCellText(c[7]).trim();
@@ -3188,10 +3199,10 @@
           const father = getCellText(c[9]).trim();
           const regNo = getCellText(c[10]).replace(/\.0$/, "").trim();
           const club = getCellText(c[12]).trim();
-          const remarks = getCellText(c[13]).trim();
+          const remarks = normalizeRemarksValue(getCellText(c[13]).trim());
 
           if (!name || name.toUpperCase().includes("COMPETITOR") || name.toUpperCase().includes("DSGA") || name.toUpperCase().includes("CHAIRMAN CUP") || group === "GROUP") return;
-          if (!["1ST", "2ND", "3RD", "1", "2", "3"].includes(rank)) return;
+          if (!rank) return;
 
           const matchedOrder = eventOrder.find(
             o => String(o.group || "").trim().toUpperCase() === group && areSameEvent(o.event, event)
@@ -3218,6 +3229,21 @@
         });
       }
       sheetResults = parsedResults;
+      // Two-way reflection: ensure rows currently present on RESULT 2027 are not hidden by stale local tombstones
+      if (sheetResults.length > 0 && typeof getDeletedResultsSet === "function" && typeof saveDeletedResultsSet === "function") {
+        const delSet = getDeletedResultsSet();
+        const sheetKeys = new Set(sheetResults.map(sr => makeResultUniqueKey(sr)));
+        let changedDel = false;
+        Array.from(delSet).forEach(dk => {
+          const parts = dk.split("||");
+          const normDk = parts.length === 5 ? parts.slice(1).join("||") : dk;
+          if (sheetKeys.has(dk) || sheetKeys.has(normDk)) {
+            delSet.delete(dk);
+            changedDel = true;
+          }
+        });
+        if (changedDel) saveDeletedResultsSet(delSet);
+      }
       updateFilteredBibDropdown();
       mergeAllResults();
       renderResultsTable();
@@ -7107,7 +7133,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   function makeResultUniqueKey(r) {
-    return `${String(r.eventNo).trim()}||${String(r.group).trim().toUpperCase()}||${String(r.event).trim().toUpperCase()}||${String(r.rank).trim().toUpperCase()}||${String(r.bib || r.regNo || r.name).trim().toUpperCase()}`;
+    return `${String(r.group || "").trim().toUpperCase()}||${normalizeEventName(r.event)}||${String(r.rank || "").trim().toUpperCase()}||${String(r.bib || r.regNo || r.name || "").replace(/\.0$/, "").trim().toUpperCase()}`;
   }
 
   function getDeletedResultsSet() {
@@ -7151,11 +7177,21 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     localPendingResults.forEach(r => {
       const key = makeResultUniqueKey(r);
       if (deletedSet.has(key)) return;
-      const inSheet = map.has(key);
-      map.set(key, {
-        ...r,
-        syncStatus: r.syncedToSheet || inSheet ? "Synced to Sheet" : "Saved Locally (Ready to Sync)"
-      });
+      const existingSheet = map.get(key);
+      if (existingSheet) {
+        map.set(key, {
+          ...existingSheet,
+          eventNo: existingSheet.eventNo || r.eventNo || "",
+          score: existingSheet.score || r.score || "",
+          remarks: existingSheet.remarks || r.remarks || "",
+          syncStatus: "In Google Sheet"
+        });
+      } else {
+        map.set(key, {
+          ...r,
+          syncStatus: r.syncedToSheet ? "Synced to Sheet" : "Saved Locally (Ready to Sync)"
+        });
+      }
     });
 
     const rankWeight = { "1ST": 1, "2ND": 2, "3RD": 3 };
@@ -7498,7 +7534,11 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       alert("Set your Google Apps Script Web App URL in Tab 4 first, or click 'Copy Rows (Row 5+) for RESULT 2027'.");
       return;
     }
-    const syncRes = await postToAppsScript({ action: "bulkUpsertResults", sheetName: RESULT_TAB, rows: allMergedResults });
+    const rowsToSync = allMergedResults.map(r => ({
+      ...r,
+      remarks: normalizeRemarksValue(r.remarks || "")
+    }));
+    const syncRes = await postToAppsScript({ action: "bulkUpsertResults", sheetName: RESULT_TAB, rows: rowsToSync });
     if (syncRes.ok) {
       loadLocalPendingResults();
       localPendingResults.forEach(r => r.syncedToSheet = true);
