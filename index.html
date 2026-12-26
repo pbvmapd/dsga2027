@@ -7216,18 +7216,22 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       return (parseInt(a.bib, 10) || 0) - (parseInt(b.bib, 10) || 0);
     });
 
-    // Sorted by Last Entered / Edited First for the table under "Enter & Sync Results"
+    // Sorted Group-wise (AGE_ORDER) -> Event -> Rank (1ST, 2ND, 3RD) -> BIB for the Results table
     savedResultsNewestFirst = [...mergedList].sort((a, b) => {
-      const ta = Number(a.updatedAt || 0);
-      const tb = Number(b.updatedAt || 0);
-      if (ta !== tb) return tb - ta;
-      const sa = typeof a.sheetRowIndex === "number" ? a.sheetRowIndex : -1;
-      const sb = typeof b.sheetRowIndex === "number" ? b.sheetRowIndex : -1;
-      if (sa !== sb) return sb - sa;
-      const na = parseInt(a.eventNo, 10);
-      const nb = parseInt(b.eventNo, 10);
-      if (!isNaN(na) && !isNaN(nb) && na !== nb) return nb - na;
-      return (rankWeight[a.rank] || 9) - (rankWeight[b.rank] || 9);
+      const ga = String(a.group || "").trim().toUpperCase();
+      const gb = String(b.group || "").trim().toUpperCase();
+      const ia = AGE_ORDER.indexOf(ga);
+      const ib = AGE_ORDER.indexOf(gb);
+      if (ia !== -1 && ib !== -1 && ia !== ib) return ia - ib;
+      if (ia !== -1 && ib === -1) return -1;
+      if (ia === -1 && ib !== -1) return 1;
+      const gCmp = ga.localeCompare(gb);
+      if (gCmp !== 0) return gCmp;
+      const evCmp = String(a.event || "").localeCompare(String(b.event || ""));
+      if (evCmp !== 0) return evCmp;
+      const rw = (rankWeight[a.rank] || 9) - (rankWeight[b.rank] || 9);
+      if (rw !== 0) return rw;
+      return (parseInt(a.bib, 10) || 0) - (parseInt(b.bib, 10) || 0);
     });
 
     refreshEventSlDatalist();
