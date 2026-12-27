@@ -1548,6 +1548,85 @@
     font-size: 10px;
     font-weight: 700;
   }
+  /* High Jump Full-Page A4 Fit (16 columns fit 100% within A4 portrait width) */
+  .gs-table.gs-hj-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  .gs-table.gs-hj-table th,
+  .gs-table.gs-hj-table td {
+    padding: 3px 1px !important;
+    overflow: hidden;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .gs-table.gs-hj-table th {
+    font-size: 7.5px !important;
+    letter-spacing: -0.2px;
+    white-space: normal !important;
+    line-height: 1.05;
+  }
+  .gs-table.gs-hj-table td.gs-name {
+    min-width: 0 !important;
+    padding-left: 3px !important;
+    font-size: 9.5px;
+    line-height: 1.1;
+  }
+  .gs-table.gs-hj-table td.gs-bib {
+    font-size: 12px !important;
+    padding: 2px 1px !important;
+  }
+  .gs-table.gs-hj-table td.gs-sl {
+    font-size: 9.5px;
+  }
+  .gs-table.gs-hj-table .gs-photo-cell {
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 1px !important;
+    height: var(--gs-row-h, 25px) !important;
+    max-height: var(--gs-row-h, 25px) !important;
+    overflow: hidden !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+  }
+  .gs-table.gs-hj-table .gs-photo-wrap {
+    width: auto !important;
+    max-width: 100% !important;
+    height: calc(var(--gs-row-h, 25px) - 2px) !important;
+    max-height: calc(var(--gs-row-h, 25px) - 2px) !important;
+    aspect-ratio: 4 / 5;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .gs-table.gs-hj-table .gs-photo-wrap img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .gs-table.gs-hj-table tbody tr {
+    height: var(--gs-row-h, 25px) !important;
+    max-height: var(--gs-row-h, 25px) !important;
+  }
+  .gs-table.gs-hj-table tbody td {
+    padding: 1px 2px !important;
+    line-height: 1.05 !important;
+    overflow: hidden !important;
+  }
+  .gs-table.gs-hj-table .gs-height-subrow td {
+    height: 20px !important;
+    font-size: 8px !important;
+  }
   .gs-footer-sigs {
     display: flex;
     justify-content: space-between;
@@ -1567,10 +1646,12 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    overflow: hidden;
   }
   .gs-table-wrap .gs-table {
-    height: 100%;
-    flex: 1 1 auto;
+    width: 100%;
+    flex: 0 0 auto;
+    height: auto;
   }
   .gs-table tbody tr {
     height: var(--gs-row-h, 25px);
@@ -1625,19 +1706,23 @@
     display: flex !important;
     flex-direction: column !important;
     min-height: 0 !important;
+    overflow: hidden !important;
   }
   body.printing-gen-sheet .gs-table {
     width: 100% !important;
-    height: 100% !important;
-    flex: 1 1 auto !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
   }
   body.printing-gen-sheet .gs-table tbody tr {
     height: var(--gs-row-h, 25px) !important;
   }
   body.printing-gen-sheet .gs-footer-sigs {
     flex: 0 0 auto !important;
-    margin-top: 3cm !important;
-    padding: 0 8px !important;
+    margin-top: 1.2cm !important;
+    padding: 8px 8px 0 8px !important;
+    background: #ffffff !important;
+    position: relative !important;
+    z-index: 5 !important;
   }
 
 
@@ -8934,7 +9019,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
       if (cfg.kind === "HIGH_JUMP") {
         let hCols = "";
-        for (let i = 0; i < 11; i++) hCols += `<th style="width:5.5%;">HEIGHT</th>`;
+        for (let i = 0; i < 11; i++) hCols += `<th style="width:4.9%;">HT</th>`;
         let hSub = "";
         for (let i = 0; i < 11; i++) hSub += `<td>&nbsp;</td>`;
 
@@ -8953,13 +9038,13 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
           </tr>`;
         }
 
-        tableHtml = `<table class="gs-table">
+        tableHtml = `<table class="gs-table gs-hj-table">
           <thead>
             <tr>
-              <th style="width:3.5%;">SL</th>
-              <th style="width:6.5%;">BIB. NO</th>
-              <th style="min-width:46px;">PHOTO</th>
-              <th style="width:16%;">NAME</th>
+              <th style="width:3.2%;">SL</th>
+              <th style="width:6.4%;">BIB</th>
+              <th style="width:8.5%;">PHOTO</th>
+              <th style="width:19.5%;">NAME</th>
               ${hCols}
               <th style="width:8.5%;">RESULT</th>
             </tr>
@@ -9076,24 +9161,23 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   function autoFitGeneratedSheetsToA4() {
     const container = document.getElementById("gsSheetsContainer");
     if (!container) return;
-    // A4 portrait inner height ~296mm - 13mm padding = 283mm (~1069px at 96dpi)
-    // Subtract title1, title2, meta rows, banner, footer sigs (~155px)
+    // A4 portrait inner height ~296mm - 13mm padding = 283mm (~1069px at 96dpi).
+    // Reserve ~145px for header/meta/banner and ~75px for signature footer + spacing => ~845px max for full table (thead + tbody).
     container.querySelectorAll(".gs-sheet-card").forEach(card => {
       const tbody = card.querySelector(".gs-table tbody");
       const thead = card.querySelector(".gs-table thead");
       if (!tbody) return;
       const rowCount = tbody.querySelectorAll("tr").length || 1;
-      const theadH = thead ? thead.getBoundingClientRect().height : 28;
-      // Available height for tbody rows on a full A4 page (~910px minus theadH)
-      const availPx = Math.max(360, 807 - theadH);
+      const theadH = thead ? thead.getBoundingClientRect().height : 36;
+      const availPx = Math.max(320, 830 - theadH);
       const rowH = Math.max(14, Math.floor(availPx / rowCount));
       card.style.setProperty("--gs-row-h", rowH + "px");
-      // Slightly scale font if there are many rows (>35) so text never overflows
+      // Slightly scale font if there are many rows (>32) so text never overflows
       const table = card.querySelector(".gs-table");
       if (table) {
-        if (rowCount > 40) table.style.fontSize = "9.5px";
-        else if (rowCount > 32) table.style.fontSize = "10.5px";
-        else table.style.fontSize = "11.5px";
+        if (rowCount > 40) table.style.fontSize = "9px";
+        else if (rowCount > 32) table.style.fontSize = "10px";
+        else table.style.fontSize = "11px";
       }
     });
   }
