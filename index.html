@@ -1330,6 +1330,8 @@
   }
   body.printing-all-list {
     background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -1341,16 +1343,113 @@
   }
   body.printing-all-list .container {
     max-width: none !important;
+    width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
   }
+  @page all-list-page {
+    size: A4 portrait;
+    margin: 10mm 6mm 10mm 6mm;
+  }
   body.printing-all-list #tab-all-list {
     display: block !important;
+    page: all-list-page;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.printing-all-list #tab-all-list .card {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body.printing-all-list #tab-all-list .card-header {
+    margin-bottom: 6px !important;
+    padding-bottom: 5px !important;
+  }
+  body.printing-all-list #tab-all-list .card-header h2 {
+    font-size: 13px !important;
+  }
+  body.printing-all-list #tab-all-list .card-header p {
+    font-size: 9px !important;
   }
   body.printing-all-list #allListTableWrap {
     max-height: none !important;
     overflow: visible !important;
     border: none !important;
+    width: 100% !important;
+  }
+  body.printing-all-list #allListTableWrap table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 8.5px !important;
+  }
+  body.printing-all-list #allListTableWrap thead {
+    display: table-header-group !important;
+  }
+  body.printing-all-list #allListTableWrap tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  body.printing-all-list #allListTableWrap th,
+  body.printing-all-list #allListTableWrap td {
+    padding: 3px 2px !important;
+    border: 1px solid #64748b !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    line-height: 1.15 !important;
+    vertical-align: middle !important;
+  }
+  body.printing-all-list #allListTableWrap th {
+    position: static !important;
+    font-size: 8px !important;
+    text-align: center !important;
+    background: #e2e8f0 !important;
+  }
+  /* Percentage widths totaling 100% so all 10 columns fit full page with zero right-side cutoff */
+  body.printing-all-list #allListTableWrap th:nth-child(1) { width: 4.5% !important; } /* SL NO */
+  body.printing-all-list #allListTableWrap th:nth-child(2) { width: 6% !important; } /* BIB NO */
+  body.printing-all-list #allListTableWrap th:nth-child(3) { width: 14.5% !important; } /* CLUB NAME */
+  body.printing-all-list #allListTableWrap th:nth-child(4) { width: 9% !important; } /* GROUP */
+  body.printing-all-list #allListTableWrap th:nth-child(5) { width: 7.5% !important; } /* REG NO. */
+  body.printing-all-list #allListTableWrap th:nth-child(6) { width: 15% !important; } /* NAME */
+  body.printing-all-list #allListTableWrap th:nth-child(7) { width: 12.5% !important; } /* FATHERS NAME */
+  body.printing-all-list #allListTableWrap th:nth-child(8) { width: 8% !important; } /* DATE OF BIRTH */
+  body.printing-all-list #allListTableWrap th:nth-child(9) { width: 16% !important; } /* EVENTS */
+  body.printing-all-list #allListTableWrap th:nth-child(10) { width: 7% !important; } /* PHOTO */
+  /* Enlarge font for BIB NO., GROUP, NAME, and EVENTS on print */
+  body.printing-all-list #allListTableWrap td:nth-child(2) {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+  }
+  body.printing-all-list #allListTableWrap td:nth-child(4) {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+  }
+  body.printing-all-list #allListTableWrap td:nth-child(6) {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+  }
+  body.printing-all-list #allListTableWrap td:nth-child(9) {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+  }
+  body.printing-all-list #allListTableWrap .all-list-photo-wrap {
+    width: 30px !important;
+    height: 37px !important;
+    margin: 0 auto !important;
+    border-radius: 2px !important;
+  }
+  body.printing-all-list #allListTableWrap .all-list-photo-empty {
+    font-size: 7px !important;
   }
 
 
