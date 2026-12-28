@@ -4644,8 +4644,7 @@
   };
   let pendingUnlockSection = null;
 
-  function loadCertSettings();
-    loadOrderLockState() {
+  function loadOrderLockState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.SECTION_LOCKS);
       if (raw) {
@@ -9364,6 +9363,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    loadCertSettings();
     loadOrderLockState();
     loadCompetitionDates();
     loadGsMinRows();
