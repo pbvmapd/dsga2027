@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DSGA 2027 — Championship Admin Portal</title>
+<title>DSGA 2027 — Championship Admin Portal (Supabase Only)</title>
 <style>
   :root {
     --primary: #0f172a;
@@ -1548,6 +1548,85 @@
     font-size: 10px;
     font-weight: 700;
   }
+  /* High Jump Full-Page A4 Fit (16 columns fit 100% within A4 portrait width) */
+  .gs-table.gs-hj-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  .gs-table.gs-hj-table th,
+  .gs-table.gs-hj-table td {
+    padding: 3px 1px !important;
+    overflow: hidden;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .gs-table.gs-hj-table th {
+    font-size: 7.5px !important;
+    letter-spacing: -0.2px;
+    white-space: normal !important;
+    line-height: 1.05;
+  }
+  .gs-table.gs-hj-table td.gs-name {
+    min-width: 0 !important;
+    padding-left: 3px !important;
+    font-size: 9.5px;
+    line-height: 1.1;
+  }
+  .gs-table.gs-hj-table td.gs-bib {
+    font-size: 12px !important;
+    padding: 2px 1px !important;
+  }
+  .gs-table.gs-hj-table td.gs-sl {
+    font-size: 9.5px;
+  }
+  .gs-table.gs-hj-table .gs-photo-cell {
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 1px !important;
+    height: var(--gs-row-h, 25px) !important;
+    max-height: var(--gs-row-h, 25px) !important;
+    overflow: hidden !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+  }
+  .gs-table.gs-hj-table .gs-photo-wrap {
+    width: auto !important;
+    max-width: 100% !important;
+    height: calc(var(--gs-row-h, 25px) - 2px) !important;
+    max-height: calc(var(--gs-row-h, 25px) - 2px) !important;
+    aspect-ratio: 4 / 5;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .gs-table.gs-hj-table .gs-photo-wrap img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .gs-table.gs-hj-table tbody tr {
+    height: var(--gs-row-h, 25px) !important;
+    max-height: var(--gs-row-h, 25px) !important;
+  }
+  .gs-table.gs-hj-table tbody td {
+    padding: 1px 2px !important;
+    line-height: 1.05 !important;
+    overflow: hidden !important;
+  }
+  .gs-table.gs-hj-table .gs-height-subrow td {
+    height: 20px !important;
+    font-size: 8px !important;
+  }
   .gs-footer-sigs {
     display: flex;
     justify-content: space-between;
@@ -1567,10 +1646,12 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    overflow: hidden;
   }
   .gs-table-wrap .gs-table {
-    height: 100%;
-    flex: 1 1 auto;
+    width: 100%;
+    flex: 0 0 auto;
+    height: auto;
   }
   .gs-table tbody tr {
     height: var(--gs-row-h, 25px);
@@ -1625,19 +1706,23 @@
     display: flex !important;
     flex-direction: column !important;
     min-height: 0 !important;
+    overflow: hidden !important;
   }
   body.printing-gen-sheet .gs-table {
     width: 100% !important;
-    height: 100% !important;
-    flex: 1 1 auto !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
   }
   body.printing-gen-sheet .gs-table tbody tr {
     height: var(--gs-row-h, 25px) !important;
   }
   body.printing-gen-sheet .gs-footer-sigs {
     flex: 0 0 auto !important;
-    margin-top: 3cm !important;
-    padding: 0 8px !important;
+    margin-top: 1.2cm !important;
+    padding: 8px 8px 0 8px !important;
+    background: #ffffff !important;
+    position: relative !important;
+    z-index: 5 !important;
   }
 
 
@@ -1832,6 +1917,7 @@
   }
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -1858,13 +1944,14 @@
     </div>
     <button class="nav-tab tab-c-results" data-tab="tab-results" onclick="switchTab('tab-results', this)">6. Enter &amp; Sync Results</button>
     <button class="nav-tab tab-c-certs" data-tab="tab-certificates" onclick="switchTab('tab-certificates', this)">7. Print Certificates</button>
-    <button class="nav-tab tab-c-settings" data-tab="tab-settings" onclick="switchTab('tab-settings', this)">8. Sheet Sync Setup</button>
+    <button class="nav-tab tab-c-settings" data-tab="tab-settings" onclick="switchTab('tab-settings', this)">8. Supabase DB Setup</button>
+    <button class="nav-tab tab-c-data" data-tab="tab-master-edit" onclick="switchTab('tab-master-edit', this)">9. MASTER Edit</button>
   </nav>
 
   <div class="sync-bar">
     <button type="button" class="btn btn-warning btn-sm" onclick="lockAllSections()" title="Lock all 4 sections immediately">🔒 Lock All</button>
-    <span id="globalSyncPill" class="sync-pill">Connecting Sheet...</span>
-    <button class="btn btn-primary btn-sm" onclick="loadAllData()">↻ Sync Sheet</button>
+    <span id="globalSyncPill" class="sync-pill">Connecting Supabase...</span>
+    <button class="btn btn-primary btn-sm" onclick="loadAllData()">↻ Sync Supabase</button>
   </div>
 </header>
 
@@ -1882,7 +1969,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
           <span class="badge badge-blue" id="dataCountBadge" style="padding:5px 10px; font-size:12px;">0 Clubs</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Refresh from Sheet</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Refresh from Supabase</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="exportClubDataCsv()">⬇ Export CSV</button>
           <button type="button" class="btn btn-success btn-sm" onclick="printClubData()">🖨 Print Data</button>
         </div>
@@ -1926,13 +2013,12 @@
           <p>Change the order of any Group &amp; Event using ↑ / ↓ or SL number — all matching BIB numbers from <code>ENTRY FORM 2027</code> (including comma-separated multiple events) appear automatically on the right.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <a class="btn btn-outline btn-sm" href="https://docs.google.com/spreadsheets/d/1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" title="Open DSGA 2027 (REGISTRATION ALL) Google Sheet">📊 Open Google Sheet</a>
           <button type="button" class="btn btn-warning btn-sm" id="lockOrderBtn" onclick="toggleOrderLock()">🔒 Lock Order</button>
           <button class="btn btn-outline btn-sm" id="updateEntryBtn" onclick="updateFromEntryForm()">↻ Update from ENTRY FORM 2027</button>
           <button class="btn btn-primary btn-sm" id="addEventTopBtn" onclick="addEventRow()">+ Add Event</button>
-          <button type="button" class="btn btn-primary btn-sm" id="saveOrderSheetBtn" onclick="saveOrderToSheet(false)" title="Save Order of Events, Times & Triathlon Boxes to ORDER OF EVENTS worksheet">☁ Save Order to Sheet</button>
-          <button type="button" class="btn btn-warning btn-sm" id="restoreOrderSheetBtn" onclick="restoreOrderFromSheet(true)" title="Restore Order of Events, Times & Triathlon Boxes from ORDER OF EVENTS worksheet">⬇ Restore from Sheet</button>
-          <span id="orderSheetSyncBadge" class="badge badge-slate" style="padding:4px 8px;">Sheet: Idle</span>
+          <button type="button" class="btn btn-primary btn-sm" id="saveOrderSheetBtn" onclick="saveOrderToSheet(false)" title="Save Order of Events, Times & Triathlon Boxes to Supabase ORDER OF EVENTS table">☁ Save Order to Supabase</button>
+          <button type="button" class="btn btn-warning btn-sm" id="restoreOrderSheetBtn" onclick="restoreOrderFromSheet(true)" title="Restore Order of Events, Times & Triathlon Boxes from Supabase ORDER OF EVENTS table">⬇ Restore from Supabase</button>
+          <span id="orderSheetSyncBadge" class="badge badge-slate" style="padding:4px 8px;">DB: Idle</span>
           <button class="btn btn-success btn-sm" onclick="printCirculation()">🖨 Print Order (Circulation)</button>
         </div>
       </div>
@@ -2101,10 +2187,9 @@
           <p>Enter Event SL first (Group &amp; Event auto-fill), then enter the 3 winning BIB numbers &amp; Records — Name, Father's Name, DOB, Reg No &amp; Club auto-populate from <code>ENTRY FORM 2027</code>.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <span class="badge badge-amber" id="resSheetWriteStatus" style="padding:5px 9px;">Checking Sheet Write...</span>
+          <span class="badge badge-amber" id="resSheetWriteStatus" style="padding:5px 9px;">Checking Supabase...</span>
           <button type="button" class="btn btn-warning btn-sm" id="lockResultsBtn" onclick="toggleSectionLock('results')">🔒 Lock Results</button>
-          <button class="btn btn-outline btn-sm" onclick="exportResultSheetTsv()">Copy Rows (Row 5+) for RESULT 2027</button>
-          <button class="btn btn-success btn-sm" id="syncResultsBtn" onclick="syncAllPendingResultsToSheet()">Sync All Results to Google Sheet</button>
+          <button class="btn btn-success btn-sm" id="syncResultsBtn" onclick="syncAllPendingResultsToSheet()">Sync All Results to Supabase</button>
         </div>
       </div>
 
@@ -2355,9 +2440,9 @@
               <th>THE COMPETITORS</th>
               <th>DOB</th>
               <th>FATHERS NAME</th>
-              <th>REG NO.</th>
+              <th>REG NO</th>
               <th>NAME OF THE CLUB</th>
-              <th>Sync Status</th>
+              <th>DB Sync Status</th>
               <th class="col-actions">Action</th>
             </tr>
           </thead>
@@ -2418,13 +2503,13 @@
 
       <div class="cert-controls-row">
         <label>Cert Prefix:
-          <input type="text" id="certPrefix" value="ATH27/01/" style="width:95px" oninput="saveCertSettings(); renderCertificates()">
+          <input type="text" id="certPrefix" value="ATH27/01/" style="width:95px" oninput="renderCertificates()">
         </label>
         <label>Championship Title &amp; Venue:
-          <input type="text" id="certMeetText" value="12th Chairman Cup Inter Club Athletics Competition 2027, held at Alipurduar Suryanagar Playground." style="width:360px" oninput="saveCertSettings(); renderCertificates()">
+          <input type="text" id="certMeetText" value="12th Chairman Cup Inter Club Athletics Competition 2027, held at Alipurduar Suryanagar Playground." style="width:360px" oninput="renderCertificates()">
         </label>
         <label>Issue Date:
-          <input type="text" id="issueDate" value="10/01/2027" style="width:92px" oninput="saveCertSettings(); renderCertificates()">
+          <input type="text" id="issueDate" value="10/01/2027" style="width:92px" oninput="renderCertificates()">
         </label>
         <label>Name Font:
           <select id="nameFontSelect" onchange="updateNameStyle()" style="max-width:165px;">
@@ -2446,7 +2531,7 @@
           <input type="number" id="offsetY" value="0" step="0.5" style="width:55px" oninput="updateOffsets()">
         </label>
         <label>
-          <input type="checkbox" id="guideToggle" onchange="document.body.classList.toggle('show-guides', this.checked); saveCertSettings()"> Guides
+          <input type="checkbox" id="guideToggle" onchange="document.body.classList.toggle('show-guides', this.checked)"> Guides
         </label>
         <button type="button" class="btn btn-warning btn-sm" id="lockCertsBtn" onclick="toggleSectionLock('certs')">🔒 Lock Certificates</button>
         <button class="btn btn-success" id="mainPrintBtn" onclick="handlePrintClick()">Print Certificates</button>
@@ -2470,38 +2555,48 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2>Google Sheet Connection &amp; Two-Way Write Setup</h2>
-          <p>Connected Spreadsheet ID: <code>1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ</code> (Tabs: <code>ENTRY FORM 2027</code>, <code>RESULT 2027</code> &amp; <code>ORDER OF EVENTS</code>)</p>
+          <h2>Supabase Database Connection Setup</h2>
+          <p>Connected directly to <strong>Supabase Only</strong> (Tables: <code>ENTRY FORM 2027</code>, <code>RESULT 2027</code>, <code>ORDER OF EVENTS</code>, <code>PASSWORD</code> • Storage Bucket: <code>DSGA PHOTOS</code>)</p>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="btn btn-warning btn-sm" id="lockSettingsBtn" onclick="toggleSectionLock('settings')">🔒 Lock Sheet Sync Setup</button>
+          <button type="button" class="btn btn-warning btn-sm" id="lockSettingsBtn" onclick="toggleSectionLock('settings')">🔒 Lock Supabase Setup</button>
         </div>
       </div>
 
       <div class="locked-section-banner" id="settingsLockedBanner">
-        <span>🔒 Sheet Sync Setup is currently LOCKED. Unlock with Admin Password to edit Web App URL.</span>
+        <span>🔒 Supabase DB Setup is currently LOCKED. Unlock with Admin Password to edit Supabase settings.</span>
         <button type="button" class="btn btn-primary btn-sm" onclick="toggleSectionLock('settings')">🔓 Unlock Setup</button>
       </div>
 
-      <div class="form-grid">
+      
+      <div class="form-grid" id="supabaseConfigGrid" style="margin-bottom:14px; padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+        <div class="field-group">
+          <label>Supabase Project URL *</label>
+          <input type="url" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co">
+        </div>
         <div class="field-group" style="grid-column: span 2;">
-          <label>Google Apps Script Web App URL (Optional — enables direct writing from Admin HTML to Google Sheet)</label>
-          <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+          <label>Supabase Publishable / Anon Key *</label>
+          <input type="text" id="sbAnonKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        </div>
+        <div class="field-group">
+          <label>Photo Bucket Name</label>
+          <input type="text" id="sbBucketInput" value="DSGA PHOTOS" placeholder="DSGA PHOTOS">
         </div>
         <div class="field-group" style="justify-content:flex-end;">
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" id="saveScriptUrlBtn" onclick="saveAppsScriptUrl()">Save Web App URL</button>
-            <button type="button" class="btn btn-success" onclick="testAppsScriptConnection()">⚡ Test Connection</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveSupabaseConfig()">Save Supabase Config</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="testSupabaseConnection()">⚡ Test Supabase</button>
           </div>
         </div>
       </div>
+
     </div>
 
     <div class="card">
       <div class="card-header">
         <div>
           <h2>Admin Unlock Password Settings</h2>
-          <p>This password is required whenever unlocking <strong>Order of Events</strong>, <strong>Enter &amp; Sync Results</strong>, <strong>Print Certificates</strong>, or <strong>Sheet Sync Setup</strong>. Default password: <code>dsga2026</code></p>
+          <p>This password is required whenever unlocking <strong>Order of Events</strong>, <strong>Enter &amp; Sync Results</strong>, <strong>Print Certificates</strong>, or <strong>Supabase DB Setup</strong>. Default password: <code>dsga2026</code></p>
         </div>
       </div>
 
@@ -2526,6 +2621,127 @@
     </div>
   </section>
 
+  <!-- ===================================================================
+       TAB 9: MASTER EDIT (SEARCH BY NAME OR REG NO + EDIT DATA & PHOTO)
+       =================================================================== -->
+  <section id="tab-master-edit" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>9. MASTER Edit — Search &amp; Update Competitor Details + Photo</h2>
+          <p>Search <code>MASTER</code> by <strong>Name of Competitors</strong> or <strong>REG NO</strong>, edit fields (<code>GROUP</code>, <code>FATHERS NAME</code>, <code>DATE OF BIRTH</code>, <code>EVENTS</code>, <code>CLUB</code>, <code>NAME OF COMPETITORS</code>), upload/replace photo in Supabase Storage, and save back to <code>MASTER</code>.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
+          <span class="badge badge-blue" id="masterEditCountBadge" style="padding:5px 10px; font-size:12px;">0 Records</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadMasterEditorList()">↻ Load MASTER</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="clearMasterEditorForm()">+ New Record</button>
+        </div>
+      </div>
+
+      <div class="filter-toolbar no-print" style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="masterSearchInput" placeholder="Search by Name of Competitors or REG NO..." style="flex:1; min-width:260px;" oninput="renderMasterEditorTable()">
+        <select id="masterGroupFilter" onchange="renderMasterEditorTable()">
+          <option value="ALL">All Groups</option>
+        </select>
+        <button type="button" class="btn btn-slate btn-sm" onclick="resetMasterEditorFilters()">Reset</button>
+      </div>
+
+      <div class="form-grid" style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #cbd5e1;">
+        <div class="field-group">
+          <label>REG NO *</label>
+          <input type="text" id="mEditRegNo" placeholder="e.g. 27001" style="font-weight:700;">
+        </div>
+        <div class="field-group">
+          <label>BIB NO (ENTRY FORM 2027)</label>
+          <input type="text" id="mEditBibNo" placeholder="e.g. 101" style="font-weight:800; color:#1d4ed8;">
+        </div>
+        <div class="field-group">
+          <label>GROUP</label>
+          <select id="mEditGroup" onchange="onMasterGroupSelectChange(this)">
+            <option value="">-- Select Group --</option>
+            <option value="14 Y BOYS">14 Y BOYS</option>
+            <option value="14 Y GIRLS">14 Y GIRLS</option>
+            <option value="16 Y BOYS">16 Y BOYS</option>
+            <option value="16 Y GIRLS">16 Y GIRLS</option>
+            <option value="18 Y BOYS">18 Y BOYS</option>
+            <option value="18 Y GIRLS">18 Y GIRLS</option>
+            <option value="20 Y BOYS">20 Y BOYS</option>
+            <option value="20 Y GIRLS">20 Y GIRLS</option>
+            <option value="MEN">MEN</option>
+            <option value="WOMEN">WOMEN</option>
+            <option value="__NEW__">+ Add New Group...</option>
+          </select>
+          <input type="text" id="mEditGroupCustom" placeholder="Type new GROUP..." style="display:none; margin-top:4px; font-weight:700;">
+        </div>
+        <div class="field-group" style="grid-column: span 2;">
+          <label>NAME OF COMPETITORS *</label>
+          <input type="text" id="mEditName" placeholder="Full Name" style="font-weight:700;">
+        </div>
+        <div class="field-group">
+          <label>FATHERS NAME</label>
+          <input type="text" id="mEditFather" placeholder="Father's Name">
+        </div>
+        <div class="field-group">
+          <label>DATE OF BIRTH</label>
+          <input type="text" id="mEditDob" placeholder="DD/MM/YYYY">
+        </div>
+        <div class="field-group">
+          <label>CLUB</label>
+          <select id="mEditClub" onchange="onMasterClubSelectChange(this)">
+            <option value="">-- Select Club --</option>
+          </select>
+          <input type="text" id="mEditClubCustom" placeholder="Type new CLUB..." style="display:none; margin-top:4px; font-weight:700;">
+        </div>
+        <div class="field-group" style="grid-column: span 2;">
+          <label>EVENTS</label>
+          <input type="text" id="mEditEvents" placeholder="Comma-separated events">
+        </div>
+        <div class="field-group" style="grid-column: span 2;">
+          <label>Photo (Upload to Supabase Bucket or Paste URL)</label>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="mEditPhotoFile" accept="image/*" onchange="onMasterPhotoFileChange(this)">
+            <input type="text" id="mEditPhotoUrl" placeholder="Photo URL (auto-filled on upload)" style="flex:1; min-width:180px;">
+          </div>
+        </div>
+        <div class="field-group" style="align-items:center; justify-content:center;">
+          <div class="all-list-photo-wrap" id="mEditPhotoPreviewWrap" style="width:64px; height:80px;">
+            <span class="all-list-photo-empty">No Photo</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px;">
+        <span id="masterEditStatusMsg" style="font-size:13px; font-weight:700; color:#16a34a;"></span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="clearMasterEditorForm()">Clear</button>
+          <button type="button" class="btn btn-primary" onclick="addCurrentMasterFormToEntryForm()" title="Add this record to ENTRY FORM 2027 with next chronological SL NO and BIB NO">+ Add to ENTRY FORM 2027</button>
+          <button type="button" class="btn btn-danger" onclick="removeCurrentMasterFormFromEntryForm()" title="Remove this competitor from ENTRY FORM 2027">🗑 Remove from ENTRY FORM 2027</button>
+          <button type="button" class="btn btn-success" onclick="saveMasterRecordToSupabase()">💾 Save MASTER &amp; Photo</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:64px;">PHOTO</th>
+              <th style="width:105px;">REG NO</th>
+              <th style="width:80px;">BIB NO</th>
+              <th style="width:115px;">GROUP</th>
+              <th>NAME OF COMPETITORS</th>
+              <th>FATHERS NAME</th>
+              <th style="width:105px;">DATE OF BIRTH</th>
+              <th>CLUB</th>
+              <th>EVENTS</th>
+              <th style="width:90px;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="masterEditorTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
 
   <!-- ===================================================================
        TAB 6: ALL LIST (COMPLETE COMPETITORS DATABASE FROM ENTRY FORM 2027)
@@ -2535,11 +2751,11 @@
       <div class="card-header">
         <div>
           <h2>DSGA, ALIPURDUAR, ATHLETICS COMPETITION 2026-27, LIST OF COMPETITORS</h2>
-          <p>Complete list of all competitors pulled from <code>ENTRY FORM 2027</code> with SL No, BIB No, Club Name, Group, Reg No., Name, Father's Name, Date of Birth, Events, and Photo.</p>
+          <p>Complete list of all competitors pulled from <code>ENTRY FORM 2027</code> with SL No, BIB No, Club Name, Group, Reg No, Name, Father's Name, Date of Birth, Events, and Photo.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
           <span class="badge badge-blue" id="allListCountBadge" style="padding:5px 10px; font-size:12px;">0 Competitors</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Refresh from Sheet</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Refresh from Supabase</button>
           <button type="button" class="btn btn-success btn-sm" onclick="printAllList()">🖨 Print All List</button>
         </div>
       </div>
@@ -2563,7 +2779,7 @@
               <th style="width:74px;">BIB NO</th>
               <th>CLUB NAME</th>
               <th style="width:110px;">GROUP</th>
-              <th style="width:100px;">REG NO.</th>
+              <th style="width:100px;">REG NO</th>
               <th>NAME</th>
               <th>FATHERS NAME</th>
               <th style="width:105px;">DATE OF BIRTH</th>
@@ -2590,7 +2806,7 @@
           <p>Auto-filled with all matching BIB Numbers and Names from <code>ENTRY FORM 2027</code> using the exact layout of <code>RESULT SHEET DSGA AUTO.xlsx</code>.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Sync Sheet</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Sync Supabase</button>
           <button type="button" class="btn btn-success btn-sm" onclick="printGeneratedSheets()">🖨 Print Score Sheet</button>
         </div>
       </div>
@@ -2667,7 +2883,7 @@
 <div class="pw-modal-backdrop" id="changePwModalBackdrop" onclick="if(event.target===this) closeChangePasswordModal()">
   <div class="pw-modal">
     <h3>🔑 Change Admin Unlock Password</h3>
-    <p>Update the password used to unlock Order of Events, Results, Certificates, and Sheet Sync Setup. (Default: <code>dsga2026</code>)</p>
+    <p>Update the password used to unlock Order of Events, Results, Certificates, and Supabase DB Setup. (Default: <code>dsga2026</code>)</p>
     <div style="display:flex; flex-direction:column; gap:8px;">
       <input type="password" id="modalCurPw" placeholder="Current password">
       <input type="password" id="modalNewPw" placeholder="New password">
@@ -2685,14 +2901,14 @@
 <div id="circulationPrintContainer"></div>
 
 <script>
-  const SHEET_ID = "1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ";
+  const SHEET_ID = ""; // Supabase Only
   const ENTRY_TAB = "ENTRY FORM 2027";
   const RESULT_TAB = "RESULT 2027";
   const ORDER_TAB = "ORDER OF EVENTS";
   const PASSWORD_TAB = "PASSWORD";
 
-  const PHOTO_FOLDER_ID = "1atQBWEWEWw8dTNHLlzR69xORaRgkP99b";
-  const MASTER_SHEET_ID = "1d7wrMar2lOG6XjIQiac2aSYbku3gg1xA02aqMwwUmWQ";
+  const PHOTO_FOLDER_ID = ""; // Supabase Storage Only
+  const MASTER_SHEET_ID = ""; // Supabase Only
   const PHOTO_INDEX_TAB = "PHOTO_INDEX";
   const MASTER_TAB = "MASTER";
 
@@ -2707,7 +2923,6 @@
     PRINT_LOG: "dsga_2027_certificate_print_log_v1",
     BIB_SETTINGS: "dsga_2027_bib_settings_v1",
     GS_MIN_ROWS: "dsga_2027_gs_min_rows_v1",
-    CERT_SETTINGS: "dsga_2027_cert_settings_v1",
     SCRIPT_URL: "dsga_2027_apps_script_url_v1"
   };
 
@@ -2869,6 +3084,8 @@
       loadGsMinRows();
       populateGsEventDropdowns();
       onGsEventChange();
+    } else if (tabId === "tab-master-edit") {
+      loadMasterEditorList();
     }
   }
 
@@ -3013,33 +3230,194 @@
   }
 
   async function loadMasterPhotoSheets() {
-    const pIdx = {}, mIdx = {};
-    const [resIdx, resMst] = await Promise.all([
-      fetchSheetQuery(MASTER_SHEET_ID, PHOTO_INDEX_TAB, "SELECT A,B"),
-      fetchSheetQuery(MASTER_SHEET_ID, MASTER_TAB, "SELECT E,I")
-    ]);
-    if (resIdx && resIdx.table) {
-      (resIdx.table.rows || []).forEach(row => {
-        const c = row.c || [];
-        const rk = normalizeReg(getCellText(c[0]));
-        const val = getCellText(c[1]);
-        if (rk && val) pIdx[rk] = val;
-      });
+    // PHOTO_INDEX table removed: photos are fetched directly from Supabase DSGA PHOTOS bucket
+    return { pIdx: {}, mIdx: masterPhotoMap || {} };
+  }
+
+  const SUPABASE_PHOTO_BUCKET_DEFAULT = "DSGA PHOTOS";
+  const photoCacheBustMap = {};
+
+  function getSupabaseConfigValues() {
+    let url = "https://uuixbnlfantytutwhete.supabase.co";
+    let key = "sb_publishable_RF359Cfcdi17eeUkt6YO-Q_gKbx_pRV";
+    let bucket = SUPABASE_PHOTO_BUCKET_DEFAULT;
+    try {
+      const cfg = JSON.parse(localStorage.getItem("dsga_2027_supabase_cfg_v1") || "{}");
+      if (cfg.url) url = String(cfg.url).trim().replace(/\/+$/, "");
+      if (cfg.key) key = String(cfg.key).trim();
+      if (cfg.bucket) bucket = String(cfg.bucket).trim();
+    } catch (_) {}
+    const inpUrl = document.getElementById("sbUrlInput")?.value?.trim();
+    const inpKey = document.getElementById("sbAnonKeyInput")?.value?.trim();
+    const inpBucket = document.getElementById("sbBucketInput")?.value?.trim();
+    if (inpUrl) url = inpUrl.replace(/\/+$/, "");
+    if (inpKey) key = inpKey;
+    if (inpBucket) bucket = inpBucket;
+    return { url, key, bucket: bucket || SUPABASE_PHOTO_BUCKET_DEFAULT };
+  }
+
+  let globalPhotoCacheBust = String(Date.now());
+
+  let realtimePhotoSyncNonce = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
+
+  function bumpGlobalPhotoCacheBust() {
+    const now = String(Date.now());
+    globalPhotoCacheBust = now;
+    realtimePhotoSyncNonce = now + "_" + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem("dsga_global_photo_ver", globalPhotoCacheBust); } catch (_) {}
+    return globalPhotoCacheBust;
+  }
+
+  function getPhotoCacheBustVersion(regKey) {
+    const rk = normalizeReg(regKey);
+    if (rk && photoCacheBustMap[rk]) return photoCacheBustMap[rk];
+    if (rk) {
+      try {
+        const raw = localStorage.getItem("dsga_photo_ver_" + rk);
+        if (raw) {
+          photoCacheBustMap[rk] = raw;
+          return raw;
+        }
+      } catch (_) {}
     }
-    if (resMst && resMst.table) {
-      (resMst.table.rows || []).forEach(row => {
-        const c = row.c || [];
-        const rk = normalizeReg(getCellText(c[0]));
-        const val = getCellText(c[1]);
-        if (rk && val) mIdx[rk] = val;
-      });
-    }
-    return { pIdx, mIdx };
+    return globalPhotoCacheBust || String(Date.now());
+  }
+
+  function setPhotoCacheBustVersion(regKey, ver) {
+    const rk = normalizeReg(regKey);
+    if (!rk) return;
+    const v = String(ver || Date.now());
+    photoCacheBustMap[rk] = v;
+    try { localStorage.setItem("dsga_photo_ver_" + rk, v); } catch (_) {}
+  }
+
+  function appendCacheBustToUrl(rawUrl, ver) {
+    if (!rawUrl || !ver) return rawUrl;
+    if (!/^https?:\/\//i.test(rawUrl)) return rawUrl;
+    const clean = rawUrl.replace(/([?&])v=[^&]*&?/g, "$1").replace(/[?&]$/, "");
+    const sep = clean.includes("?") ? "&" : "?";
+    return clean + sep + "v=" + encodeURIComponent(ver);
+  }
+
+  function buildDirectBucketPhotoUrls(regKey) {
+    const rk = normalizeReg(regKey);
+    if (!rk) return [];
+    const { url, bucket } = getSupabaseConfigValues();
+    const ver = getPhotoCacheBustVersion(rk);
+    const qs = ver ? ("?v=" + encodeURIComponent(ver)) : "";
+    const base = `${url}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodeURIComponent(rk)}`;
+    return [
+      `${base}.jpg${qs}`,
+      `${base}.jpeg${qs}`,
+      `${base}.png${qs}`,
+      `${base}.JPG${qs}`,
+      `${base}.JPEG${qs}`,
+      `${base}.PNG${qs}`
+    ];
   }
 
   function resolvePhotoUrlsForReg(regKey) {
-    const raw = (regKey && (driveFolderPhotoMap[regKey] || photoIndexMap[regKey] || masterPhotoMap[regKey])) || "";
-    return buildPhotoCandidateUrls(raw);
+    const rk = normalizeReg(regKey);
+    if (!rk) return [];
+    return [...new Set(buildDirectBucketPhotoUrls(rk))];
+  }
+
+  async function deleteAllExistingBucketPhotosForReg(url, key, bucket, rk) {
+    const allExts = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"];
+    const paths = allExts.map(e => `${rk}.${e}`);
+
+    const headers = {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Content-Type": "application/json"
+    };
+
+    // 1. Bulk DELETE endpoint
+    try {
+      await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}`, {
+        method: "DELETE",
+        headers,
+        body: JSON.stringify({ prefixes: paths })
+      });
+    } catch (_) {}
+
+    // 2. Also attempt individual DELETE per extension so storage removes any exact object
+    await Promise.all(paths.map(async (p) => {
+      try {
+        await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeURIComponent(p)}`, {
+          method: "DELETE",
+          headers: {
+            "apikey": key,
+            "Authorization": `Bearer ${key}`
+          }
+        });
+      } catch (_) {}
+    }));
+  }
+
+  function refreshAllPhotoViewsOnPage() {
+    if (typeof renderAllListTable === "function") renderAllListTable();
+    if (typeof renderMasterEditorTable === "function") renderMasterEditorTable();
+    if (typeof renderBibSheets === "function") renderBibSheets();
+    if (typeof renderCertificates === "function") renderCertificates();
+    if (typeof renderGeneratedSheets === "function") renderGeneratedSheets();
+    if (typeof renderResultsTable === "function") renderResultsTable();
+  }
+
+  async function uploadAndReplaceBucketPhoto(regKey, file) {
+    const rk = normalizeReg(regKey);
+    if (!rk) throw new Error("Valid REG NO is required to upload photo to DSGA PHOTOS bucket.");
+    if (!file) throw new Error("No image file selected.");
+
+    const { url, key, bucket } = getSupabaseConfigValues();
+    const extRaw = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const ext = ["jpg", "jpeg", "png", "webp"].includes(extRaw) ? extRaw : "jpg";
+    const objectPath = `${rk}.${ext}`;
+
+    // Remove ALL existing photos for this REG NO (same & other extensions) before uploading
+    await deleteAllExistingBucketPhotosForReg(url, key, bucket, rk);
+
+    const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeURIComponent(objectPath)}`;
+
+    // Try PUT (overwrite) first, then POST with x-upsert: true
+    let resp = await fetch(endpoint, {
+      method: "PUT",
+      headers: {
+        "apikey": key,
+        "Authorization": `Bearer ${key}`,
+        "Content-Type": file.type || "image/jpeg",
+        "x-upsert": "true",
+        "cache-control": "no-cache, max-age=0"
+      },
+      body: file
+    });
+
+    if (!resp.ok) {
+      resp = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "apikey": key,
+          "Authorization": `Bearer ${key}`,
+          "Content-Type": file.type || "image/jpeg",
+          "x-upsert": "true",
+          "cache-control": "no-cache, max-age=0"
+        },
+        body: file
+      });
+    }
+
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => "");
+      throw new Error(`Bucket upload failed (HTTP ${resp.status}): ${errText || resp.statusText}`);
+    }
+
+    const ver = String(Date.now());
+    setPhotoCacheBustVersion(rk, ver);
+    bumpGlobalPhotoCacheBust();
+    const publicUrl = `${url}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodeURIComponent(objectPath)}?v=${ver}`;
+    masterPhotoMap[rk] = publicUrl;
+    refreshAllPhotoViewsOnPage();
+    return publicUrl;
   }
 
   // =========================================================================
@@ -3134,8 +3512,11 @@
   // =========================================================================
   async function loadAllData() {
     const pill = document.getElementById("globalSyncPill");
-    pill.textContent = "Syncing Google Sheet...";
+    pill.textContent = "Syncing Supabase...";
     pill.className = "sync-pill warn";
+
+    // Bump photo cache-busting version on every Sync Supabase so replaced photos show immediately
+    if (typeof bumpGlobalPhotoCacheBust === "function") bumpGlobalPhotoCacheBust();
 
     // Load saved Order of Events immediately from localStorage so SL No works even before network finishes
     loadOrInitOrder();
@@ -3147,12 +3528,11 @@
         fetchSheetQuery(SHEET_ID, RESULT_TAB, "SELECT A,B,C,D,E,F,G,H,I,J,K,L,M,N")
       ]);
 
-      // Load photo indexes in background so they never stall SL No / BIB dropdowns
-      Promise.all([loadDriveFolderPhotos(), loadMasterPhotoSheets()])
-        .then(([folderMap, masterMaps]) => {
-          driveFolderPhotoMap = folderMap || {};
-          photoIndexMap = (masterMaps && masterMaps.pIdx) || {};
-          masterPhotoMap = (masterMaps && masterMaps.mIdx) || {};
+      // Direct DSGA PHOTOS bucket mode: no PHOTO_INDEX or Drive scraping needed
+      Promise.resolve()
+        .then(() => {
+          driveFolderPhotoMap = {};
+          photoIndexMap = {};
           if (document.getElementById("tab-certificates")?.classList.contains("active")) {
             renderCertificates();
           } else if (document.getElementById("tab-bib-generator")?.classList.contains("active")) {
@@ -3214,7 +3594,7 @@
       refreshOrderFilterOptions();
       renderOrderTable();
 
-      // Parse RESULT 2027 tab (A=GROUP, B=EVENTS, C=RANK, D=BIB NO., E=SCORE, H=COMPETITOR, I=DOB, J=FATHER, K=REG NO., M=CLUB, N=REMARKS)
+      // Parse RESULT 2027 tab (A=GROUP, B=EVENTS, C=RANK, D=BIB NO., E=SCORE, H=COMPETITOR, I=DOB, J=FATHER, K=REG NO, M=CLUB, N=REMARKS)
       const parsedResults = [];
       const normalizeRankLabel = (raw) => {
         const s = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -3317,6 +3697,10 @@
       if (typeof populateGsEventDropdowns === "function") populateGsEventDropdowns();
       if (typeof renderGeneratedSheets === "function") renderGeneratedSheets();
 
+      if (typeof refreshSupabasePhotoIndex === "function") {
+        await refreshSupabasePhotoIndex();
+      }
+      if (typeof refreshAllPhotoViewsOnPage === "function") refreshAllPhotoViewsOnPage();
       pill.textContent = "Synced (" + entries.length + " Entries, " + allMergedResults.length + " Results)";
       pill.className = "sync-pill ok";
     } catch (err) {
@@ -4678,7 +5062,7 @@
     renderOrderTable();
     renderResultsTable();
     renderCertificates();
-    alert("🔒 All 4 sections (Order of Events, Results, Print Certificates, and Sheet Sync Setup) are now LOCKED.");
+    alert("🔒 All 4 sections (Order of Events, Results, Print Certificates, and Supabase DB Setup) are now LOCKED.");
   }
 
   function toggleOrderLock() {
@@ -4704,7 +5088,7 @@
       order: "Order of Events",
       results: "Enter & Sync Results",
       certs: "Print Certificates",
-      settings: "Sheet Sync Setup"
+      settings: "Supabase DB Setup"
     };
     const titleEl = document.getElementById("unlockModalTitle");
     const descEl = document.getElementById("unlockModalDesc");
@@ -4759,7 +5143,7 @@
     document.getElementById("changePwModalBackdrop")?.classList.remove("open");
   }
 
-  function confirmChangePasswordModal() {
+  async function confirmChangePasswordModal() {
     const cur = document.getElementById("modalCurPw").value;
     const nw = document.getElementById("modalNewPw").value;
     const cf = document.getElementById("modalConfirmPw").value;
@@ -4777,12 +5161,17 @@
       errEl.textContent = "❌ New password and confirmation do not match.";
       return;
     }
-    setAdminPassword(nw);
+    try { localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, nw); } catch (_) {}
+    const dbOk = await window.syncPasswordToSheet(nw);
     closeChangePasswordModal();
-    alert("✓ Admin unlock password updated successfully!");
+    if (dbOk) {
+      alert("✓ Admin unlock password updated and saved in Supabase PASSWORD table!");
+    } else {
+      alert("⚠ Password updated locally, but could not save to Supabase PASSWORD table (check RLS/grants).");
+    }
   }
 
-  function changePasswordFromTab4() {
+  async function changePasswordFromTab4() {
     const cur = document.getElementById("tab4CurPw").value;
     const nw = document.getElementById("tab4NewPw").value;
     const cf = document.getElementById("tab4ConfirmPw").value;
@@ -4803,12 +5192,18 @@
       msgEl.textContent = "❌ New password and confirmation do not match.";
       return;
     }
-    setAdminPassword(nw);
+    try { localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, nw); } catch (_) {}
+    const dbOk = await window.syncPasswordToSheet(nw);
     document.getElementById("tab4CurPw").value = "";
     document.getElementById("tab4NewPw").value = "";
     document.getElementById("tab4ConfirmPw").value = "";
-    msgEl.style.color = "#16a34a";
-    msgEl.textContent = "✓ Admin unlock password updated successfully!";
+    if (dbOk) {
+      msgEl.style.color = "#16a34a";
+      msgEl.textContent = "✓ Admin password updated and saved in Supabase PASSWORD table!";
+    } else {
+      msgEl.style.color = "#d97706";
+      msgEl.textContent = "⚠ Password updated locally, but could not save to Supabase PASSWORD table (check RLS/grants).";
+    }
   }
 
   function applyAllLockUiStates() {
@@ -4853,13 +5248,13 @@
       if (el) el.disabled = certsLocked;
     });
 
-    // 4. Sheet Sync Setup UI
+    // 4. Supabase DB Setup UI
     const settingsLocked = sectionLocks.settings;
     const lockSetBtn = document.getElementById("lockSettingsBtn");
     const setBanner = document.getElementById("settingsLockedBanner");
     if (lockSetBtn) {
       lockSetBtn.className = settingsLocked ? "btn btn-success btn-sm" : "btn btn-warning btn-sm";
-      lockSetBtn.textContent = settingsLocked ? "🔓 Unlock Setup" : "🔒 Lock Sheet Sync Setup";
+      lockSetBtn.textContent = settingsLocked ? "🔓 Unlock Setup" : "🔒 Lock Supabase Setup";
     }
     if (setBanner) setBanner.classList.toggle("visible", settingsLocked);
     ["appsScriptUrlInput", "saveScriptUrlBtn"].forEach(id => {
@@ -4881,10 +5276,10 @@
   function scheduleOrderSheetSync() {
     const scriptUrl = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl() : "";
     if (!scriptUrl) {
-      setOrderSheetStatus("Sheet: Set Web App URL", "badge-amber");
+      setOrderSheetStatus("Sheet: Set Supabase Config", "badge-amber");
       return;
     }
-    setOrderSheetStatus("Sheet: Saving...", "badge-amber");
+    setOrderSheetStatus("DB: Saving...", "badge-amber");
     if (orderSheetSaveTimer) clearTimeout(orderSheetSaveTimer);
     orderSheetSaveTimer = setTimeout(() => {
       saveOrderToSheet(true);
@@ -4902,8 +5297,8 @@
   async function saveOrderToSheet(isSilent = false) {
     const scriptUrl = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl() : "";
     if (!scriptUrl) {
-      if (!isSilent) alert("Please set your Google Apps Script Web App URL in Tab 8 (Sheet Sync Setup) first.");
-      setOrderSheetStatus("Sheet: No URL", "badge-amber");
+      if (!isSilent) alert("Please set your Google Supabase Supabase Config in Tab 8 (Supabase DB Setup) first.");
+      setOrderSheetStatus("DB: Not Configured", "badge-amber");
       return;
     }
     enforceFixedSerials();
@@ -4924,7 +5319,7 @@
     };
 
     try {
-      setOrderSheetStatus("Sheet: Saving...", "badge-amber");
+      setOrderSheetStatus("DB: Saving...", "badge-amber");
       const resp = await fetch(scriptUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -4938,28 +5333,28 @@
         else if (json && json.status === "error") ok = false;
       } catch (e) {}
       if (ok) {
-        setOrderSheetStatus("Sheet: Saved ✓", "badge-green");
-        if (!isSilent) alert("Order of Events (including times & boxes) saved permanently to Google Sheet tab: " + ORDER_TAB);
+        setOrderSheetStatus("DB: Saved ✓", "badge-green");
+        if (!isSilent) alert("Order of Events (including times & boxes) saved permanently to Supabase tab: " + ORDER_TAB);
       } else {
-        setOrderSheetStatus("Sheet: Save Error", "badge-amber");
-        if (!isSilent) alert("Failed to save Order of Events to Google Sheet: " + text);
+        setOrderSheetStatus("DB: Save Error", "badge-amber");
+        if (!isSilent) alert("Failed to save Order of Events to Supabase: " + text);
       }
     } catch (err) {
       console.error("saveOrderToSheet error:", err);
-      setOrderSheetStatus("Sheet: Error", "badge-amber");
-      if (!isSilent) alert("Network error while saving Order of Events to Google Sheet.");
+      setOrderSheetStatus("DB: Error", "badge-amber");
+      if (!isSilent) alert("Network error while saving Order of Events to Supabase.");
     }
   }
 
   async function restoreOrderFromSheet(askConfirm = true) {
-    if (askConfirm && !confirm("Restore Order of Events, Times & Triathlon Boxes from the Google Sheet tab '" + ORDER_TAB + "'?\nThis will replace your current local view.")) {
+    if (askConfirm && !confirm("Restore Order of Events, Times & Triathlon Boxes from the Supabase tab '" + ORDER_TAB + "'?\nThis will replace your current local view.")) {
       return;
     }
-    setOrderSheetStatus("Sheet: Restoring...", "badge-amber");
+    setOrderSheetStatus("DB: Restoring...", "badge-amber");
     try {
       const resOrder = await fetchSheetQuery(SHEET_ID, ORDER_TAB, "SELECT A,B,C,D,E,F,G,H,I");
       if (!resOrder || !resOrder.table || !resOrder.table.rows || resOrder.table.rows.length === 0) {
-        setOrderSheetStatus("Sheet: Empty", "badge-amber");
+        setOrderSheetStatus("DB: Empty", "badge-amber");
         if (askConfirm) alert("No saved rows found in the '" + ORDER_TAB + "' worksheet yet.");
         return false;
       }
@@ -4995,7 +5390,7 @@
       });
 
       if (restored.length === 0) {
-        setOrderSheetStatus("Sheet: Empty", "badge-amber");
+        setOrderSheetStatus("DB: Empty", "badge-amber");
         if (askConfirm) alert("The '" + ORDER_TAB + "' worksheet has no valid event rows yet.");
         return false;
       }
@@ -5010,12 +5405,12 @@
       renderOrderTable();
       if (typeof populateGsEventDropdowns === "function") populateGsEventDropdowns();
       if (typeof renderClubDataTable === "function") renderClubDataTable();
-      setOrderSheetStatus("Sheet: Restored (" + eventOrder.length + ")", "badge-green");
+      setOrderSheetStatus("DB: Restored (" + eventOrder.length + ")", "badge-green");
       if (askConfirm) alert("Successfully restored " + eventOrder.length + " event rows from '" + ORDER_TAB + "' worksheet!");
       return true;
     } catch (err) {
       console.error("restoreOrderFromSheet error:", err);
-      setOrderSheetStatus("Sheet: Restore Error", "badge-amber");
+      setOrderSheetStatus("DB: Restore Error", "badge-amber");
       if (askConfirm) alert("Could not read '" + ORDER_TAB + "' worksheet. Make sure the tab exists and is shared.");
       return false;
     }
@@ -5771,7 +6166,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
           <div class="err-stat-val">${report.affectedEntriesCount}</div>
         </div>
         <div class="err-stat-card ${report.totalErrors > 0 ? 'danger' : 'ok'}">
-          <div class="err-stat-label">Sync Status</div>
+          <div class="err-stat-label">DB Sync Status</div>
           <div class="err-stat-val" style="font-size:16px; margin-top:7px;">${report.totalErrors > 0 ? 'Action Needed' : 'All Reflected ✓'}</div>
         </div>
       `;
@@ -5780,7 +6175,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     if (!tbody) return;
 
     if (entries.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">No entries loaded from <code>ENTRY FORM 2027</code> yet. Click <strong>↻ Sync Sheet</strong> to check.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">No entries loaded from <code>ENTRY FORM 2027</code> yet. Click <strong>↻ Sync Supabase</strong> to check.</td></tr>';
       return;
     }
 
@@ -5921,7 +6316,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     const allGroups = getAvailableGroupsList();
 
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No events match your filter. Click <strong>↻ Update from ENTRY FORM 2027</strong> or <strong>+ Add Event</strong>.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No events match your filter. Click <strong>↻ Update from ENTRY FORM 2027</strong> or <strong>+ Add Event</strong>.</td></tr>';
       renderOrderErrorList();
       return;
     }
@@ -7194,12 +7589,12 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         saveLocalPendingResults();
         mergeAllResults();
         renderResultsTable();
-        feedback.textContent = `✓ ${wasEditing ? "Edited & updated" : "Saved & synced"} ${recordsToSave.length} winner(s) for Event SL #${eventNo} in Google Sheet!`;
+        feedback.textContent = `✓ ${wasEditing ? "Edited & updated" : "Saved & synced"} ${recordsToSave.length} winner(s) for Event SL #${eventNo} in Supabase!`;
       } else {
-        feedback.textContent = `⚠ Saved locally, but Google Sheet sync had an issue (${upsRes.reason || "check Apps Script URL"}).`;
+        feedback.textContent = `⚠ Saved locally, but Supabase sync had an issue (${upsRes.reason || "check Supabase URL"}).`;
       }
     } else {
-      feedback.textContent = `✓ ${wasEditing ? "Updated" : "Saved"} ${recordsToSave.length} winner(s) locally (add Web App URL in Tab 4 to sync with Google Sheet).`;
+      feedback.textContent = `✓ ${wasEditing ? "Updated" : "Saved"} ${recordsToSave.length} winner(s) locally (add Supabase Config in Tab 4 to sync with Supabase).`;
     }
 
     clearPodiumForm();
@@ -7249,7 +7644,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       if (ge !== "||") sheetEventsSet.add(ge);
       const key = makeResultUniqueKey(r);
       if (deletedSet.has(key)) return;
-      map.set(key, { ...r, syncStatus: "In Google Sheet" });
+      map.set(key, { ...r, syncStatus: "In Supabase" });
     });
 
     // Keep only local rows that are actually confirmed synced OR belong to events not yet on RESULT 2027
@@ -7265,7 +7660,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
           eventNo: existingSheet.eventNo || r.eventNo || "",
           score: existingSheet.score || r.score || "",
           remarks: existingSheet.remarks || r.remarks || "",
-          syncStatus: "In Google Sheet"
+          syncStatus: "In Supabase"
         });
         prunedLocal.push({ ...r, syncedToSheet: true });
       } else if (sheetEventsSet.has(ge)) {
@@ -7396,22 +7791,22 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     const feedback = document.getElementById("resSaveFeedback");
     feedback.textContent = `Deleting ${target.rank} result for Event SL #${target.eventNo} (${target.name})...`;
 
-    // 3. Delete row directly from Google Sheet RESULT 2027 worksheet if Web App URL is configured
+    // 3. Delete row directly from Supabase RESULT 2027 worksheet if Supabase Config is configured
     const scriptUrl = getAppsScriptUrl();
     if (scriptUrl) {
       const delRes = await postToAppsScript({ action: "deleteResult", sheetName: RESULT_TAB, row: target });
       if (delRes.ok) {
         const dCount = typeof delRes.data?.deletedRows === "number" ? delRes.data.deletedRows : null;
         if (dCount === 0) {
-          feedback.textContent = `⚠ Apps Script responded OK, but 0 matching rows were found in RESULT 2027 sheet. Re-deploy Apps Script with latest Code.gs or check RESULT 2027 tab.`;
+          feedback.textContent = `⚠ Supabase responded OK, but 0 matching rows were found in RESULT 2027 sheet. Re-deploy Supabase with latest Code.gs or check RESULT 2027 tab.`;
         } else {
-          feedback.textContent = `✓ Deleted ${dCount !== null ? dCount + " row(s)" : "result"} for Event SL #${target.eventNo} (${target.name}) from Google Sheet!`;
+          feedback.textContent = `✓ Deleted ${dCount !== null ? dCount + " row(s)" : "result"} for Event SL #${target.eventNo} (${target.name}) from Supabase!`;
         }
       } else {
-        feedback.textContent = `⚠ Removed locally; Google Sheet delete failed (${delRes.reason || "check Web App URL & deployment"}).`;
+        feedback.textContent = `⚠ Removed locally; Supabase delete failed (${delRes.reason || "check Supabase Config & deployment"}).`;
       }
     } else {
-      feedback.textContent = `✓ Removed ${target.rank} result for Event SL #${target.eventNo} (${target.name}) locally (add Web App URL in Tab 4 to delete from Google Sheet).`;
+      feedback.textContent = `✓ Removed ${target.rank} result for Event SL #${target.eventNo} (${target.name}) locally (add Supabase Config in Tab 4 to delete from Supabase).`;
     }
   }
 
@@ -7518,28 +7913,28 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   // =========================================================================
-  // APPS SCRIPT SYNC HELPERS
+  // SUPABASE SYNC HELPERS
   // =========================================================================
   function getAppsScriptUrl() {
     return localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || "";
   }
 
   function saveAppsScriptUrl() {
-    if (sectionLocks.settings) { alert('Sheet Sync Setup is locked. Unlock it first.'); return; }
+    if (sectionLocks.settings) { alert('Supabase DB Setup is locked. Unlock it first.'); return; }
     const url = document.getElementById("appsScriptUrlInput").value.trim();
     localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
     updateSheetWriteStatusBadge();
-    alert(url ? "Apps Script Web App URL saved!" : "Cleared Apps Script URL.");
+    alert(url ? "Supabase Supabase Config saved!" : "Cleared Supabase URL.");
   }
 
   async function testAppsScriptConnection() {
     const url = document.getElementById("appsScriptUrlInput").value.trim();
-    if (!url) { alert("Please paste your Google Apps Script Web App URL first."); return; }
+    if (!url) { alert("Please paste your Google Supabase Supabase Config first."); return; }
     localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
     updateSheetWriteStatusBadge();
     const res = await sendViaJsonp(url, { action: "ping" });
     if (res.ok) {
-      alert("✓ SUCCESS! Connected to Google Apps Script:\n" + (res.data?.message || "Ready to write to RESULT 2027 (Row 5+)."));
+      alert("✓ SUCCESS! Connected to Google Supabase:\n" + (res.data?.message || "Ready to write to RESULT 2027 (Row 5+)."));
     } else {
       alert("❌ Connection test failed: " + res.reason + "\n\nMake sure:\n1. You deployed as Web App (Execute as: Me, Who has access: Anyone).\n2. You copied the URL ending in /exec (not /dev).");
     }
@@ -7552,13 +7947,13 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     if (url) {
       badge.className = "badge badge-green";
       badge.style.padding = "5px 9px";
-      badge.textContent = "✓ Direct Sheet Edit/Delete Active";
-      badge.title = "Edits and deletions sync directly to the RESULT 2027 tab in Google Sheets.";
+      badge.textContent = "✓ Direct Supabase Sync Active";
+      badge.title = "Edits and deletions sync directly to the RESULT 2027 tab in Supabases.";
     } else {
       badge.className = "badge badge-amber";
       badge.style.padding = "5px 9px";
-      badge.textContent = "⚠ Local Only (Add Web App URL in Tab 4)";
-      badge.title = "Add your Google Apps Script Web App URL in Tab 4 to edit/delete directly in Google Sheets.";
+      badge.textContent = "⚠ Local Only (Add Supabase Config in Tab 4)";
+      badge.title = "Add your Google Supabase Supabase Config in Tab 4 to edit/delete directly in Supabases.";
     }
   }
 
@@ -7596,7 +7991,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       script.onerror = () => {
         if (settled) return;
         settled = true; clearTimeout(timer); cleanup();
-        resolve({ ok: false, reason: "SCRIPT_LOAD_ERROR (Check Web App URL & 'Anyone' access)" });
+        resolve({ ok: false, reason: "SCRIPT_LOAD_ERROR (Check Supabase Config & 'Anyone' access)" });
       };
       script.src = fullUrl;
       document.body.appendChild(script);
@@ -7638,7 +8033,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       const success = resp.ok && (!parsed || parsed.status === "ok");
       return { ok: success, data: parsed, reason: success ? "OK" : (parsed?.message || "HTTP_" + resp.status) };
     } catch (e) {
-      // Final fallback: opaque no-cors POST (delivers body to Apps Script doPost even when browser blocks reading response)
+      // Final fallback: opaque no-cors POST (delivers body to Supabase doPost even when browser blocks reading response)
       try {
         await fetch(url, {
           method: "POST",
@@ -7656,7 +8051,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   async function syncAllPendingResultsToSheet() {
     const url = getAppsScriptUrl();
     if (!url) {
-      alert("Set your Google Apps Script Web App URL in Tab 4 first, or click 'Copy Rows (Row 5+) for RESULT 2027'.");
+      alert("Set your Google Supabase Supabase Config in Tab 4 first, or click 'Copy Rows for RESULT 2027'.");
       return;
     }
     const rowsToSync = allMergedResults.map(r => ({
@@ -7671,7 +8066,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       alert("All " + allMergedResults.length + " results synced to the RESULT 2027 worksheet!");
       loadAllData();
     } else {
-      alert("Sync failed. Verify your Apps Script Web App URL in Tab 4.");
+      alert("Sync failed. Verify your Supabase Supabase Config in Tab 4.");
     }
   }
 
@@ -7873,59 +8268,11 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     renderCertificates();
   }
 
-  const CERT_SETTING_IDS = [
-    "certPrefix",
-    "certMeetText",
-    "issueDate",
-    "nameFontSelect",
-    "nameSizeInput",
-    "nameColorInput",
-    "offsetX",
-    "offsetY",
-    "guideToggle"
-  ];
-
-  function saveCertSettings() {
-    try {
-      const data = {};
-      CERT_SETTING_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        data[id] = el.type === "checkbox" ? el.checked : el.value;
-      });
-      localStorage.setItem(STORAGE_KEYS.CERT_SETTINGS, JSON.stringify(data));
-    } catch (e) {}
-  }
-
-  function loadCertSettings() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.CERT_SETTINGS);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      CERT_SETTING_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el || data[id] === undefined) return;
-        if (el.type === "checkbox") {
-          el.checked = Boolean(data[id]);
-        } else {
-          el.value = data[id];
-        }
-      });
-      const guideEl = document.getElementById("guideToggle");
-      if (guideEl) {
-        document.body.classList.toggle("show-guides", Boolean(guideEl.checked));
-      }
-      updateOffsets();
-      updateNameStyle();
-    } catch (e) {}
-  }
-
   function updateOffsets() {
     const x = document.getElementById("offsetX").value || 0;
     const y = document.getElementById("offsetY").value || 0;
     document.documentElement.style.setProperty("--offset-x", x + "mm");
     document.documentElement.style.setProperty("--offset-y", y + "mm");
-    saveCertSettings();
   }
 
   function updateNameStyle() {
@@ -7935,7 +8282,6 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     document.documentElement.style.setProperty("--cert-name-font", fontVal);
     document.documentElement.style.setProperty("--cert-name-size", sizeVal + "pt");
     document.documentElement.style.setProperty("--cert-name-color", colorVal);
-    saveCertSettings();
   }
 
   function formatCertName(rawName) {
@@ -8762,7 +9108,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     if (groupsToRender.length === 0) {
       if (statusBadge) statusBadge.textContent = "0 Competitors Found";
-      container.innerHTML = `<div class="card" style="text-align:center; padding:28px; color:#64748b;">No competitors found for <strong>${evKey}</strong> in <code>ENTRY FORM 2027</code>. Click <strong>↻ Sync Sheet</strong> or pick another event.</div>`;
+      container.innerHTML = `<div class="card" style="text-align:center; padding:28px; color:#64748b;">No competitors found for <strong>${evKey}</strong> in <code>ENTRY FORM 2027</code>. Click <strong>↻ Sync Supabase</strong> or pick another event.</div>`;
       return;
     }
 
@@ -8984,7 +9330,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
       if (cfg.kind === "HIGH_JUMP") {
         let hCols = "";
-        for (let i = 0; i < 11; i++) hCols += `<th style="width:5.5%;">HEIGHT</th>`;
+        for (let i = 0; i < 11; i++) hCols += `<th style="width:4.9%;">HT</th>`;
         let hSub = "";
         for (let i = 0; i < 11; i++) hSub += `<td>&nbsp;</td>`;
 
@@ -9003,13 +9349,13 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
           </tr>`;
         }
 
-        tableHtml = `<table class="gs-table">
+        tableHtml = `<table class="gs-table gs-hj-table">
           <thead>
             <tr>
-              <th style="width:3.5%;">SL</th>
-              <th style="width:6.5%;">BIB. NO</th>
-              <th style="min-width:46px;">PHOTO</th>
-              <th style="width:16%;">NAME</th>
+              <th style="width:3.2%;">SL</th>
+              <th style="width:6.4%;">BIB</th>
+              <th style="width:8.5%;">PHOTO</th>
+              <th style="width:19.5%;">NAME</th>
               ${hCols}
               <th style="width:8.5%;">RESULT</th>
             </tr>
@@ -9126,24 +9472,23 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   function autoFitGeneratedSheetsToA4() {
     const container = document.getElementById("gsSheetsContainer");
     if (!container) return;
-    // A4 portrait inner height ~296mm - 13mm padding = 283mm (~1069px at 96dpi)
-    // Subtract title1, title2, meta rows, banner, footer sigs (~155px)
+    // A4 portrait inner height ~296mm - 13mm padding = 283mm (~1069px at 96dpi).
+    // Reserve ~145px for header/meta/banner and ~75px for signature footer + spacing => ~845px max for full table (thead + tbody).
     container.querySelectorAll(".gs-sheet-card").forEach(card => {
       const tbody = card.querySelector(".gs-table tbody");
       const thead = card.querySelector(".gs-table thead");
       if (!tbody) return;
       const rowCount = tbody.querySelectorAll("tr").length || 1;
-      const theadH = thead ? thead.getBoundingClientRect().height : 28;
-      // Available height for tbody rows on a full A4 page (~910px minus theadH)
-      const availPx = Math.max(360, 807 - theadH);
+      const theadH = thead ? thead.getBoundingClientRect().height : 36;
+      const availPx = Math.max(320, 830 - theadH);
       const rowH = Math.max(14, Math.floor(availPx / rowCount));
       card.style.setProperty("--gs-row-h", rowH + "px");
-      // Slightly scale font if there are many rows (>35) so text never overflows
+      // Slightly scale font if there are many rows (>32) so text never overflows
       const table = card.querySelector(".gs-table");
       if (table) {
-        if (rowCount > 40) table.style.fontSize = "9.5px";
-        else if (rowCount > 32) table.style.fontSize = "10.5px";
-        else table.style.fontSize = "11.5px";
+        if (rowCount > 40) table.style.fontSize = "9px";
+        else if (rowCount > 32) table.style.fontSize = "10px";
+        else table.style.fontSize = "11px";
       }
     });
   }
@@ -9280,7 +9625,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     `;
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="${groups.length + 5}" style="text-align:center; padding:24px; color:#64748b;">No club data found. Click <strong>↻ Refresh from Sheet</strong> or clear your search filter.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${groups.length + 5}" style="text-align:center; padding:24px; color:#64748b;">No club data found. Click <strong>↻ Refresh from Supabase</strong> or clear your search filter.</td></tr>`;
       return;
     }
 
@@ -9363,7 +9708,6 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    loadCertSettings();
     loadOrderLockState();
     loadCompetitionDates();
     loadGsMinRows();
@@ -9374,6 +9718,1777 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     updateSheetWriteStatusBadge();
     restorePasswordFromSheet().finally(() => loadAllData());
   });
+</script>
+
+<script>
+  (function() {
+    const SB_KEYS = {
+      URL: "dsga_sb_url_v1",
+      KEY: "dsga_sb_key_v1",
+      BUCKET: "dsga_sb_bucket_v1"
+    };
+    let sbClient = null;
+
+    function getSbConfig() {
+      return {
+        url: (localStorage.getItem(SB_KEYS.URL) || "").trim(),
+        key: (localStorage.getItem(SB_KEYS.KEY) || "").trim(),
+        bucket: (localStorage.getItem(SB_KEYS.BUCKET) || "DSGA PHOTOS").trim()
+      };
+    }
+
+    function getSbClient() {
+      const cfg = getSbConfig();
+      if (!cfg.url || !cfg.key || !window.supabase || typeof window.supabase.createClient !== "function") {
+        return null;
+      }
+      if (!sbClient || sbClient.__dsgaUrl !== cfg.url || sbClient.__dsgaKey !== cfg.key) {
+        sbClient = window.supabase.createClient(cfg.url, cfg.key);
+        sbClient.__dsgaUrl = cfg.url;
+        sbClient.__dsgaKey = cfg.key;
+      }
+      return sbClient;
+    }
+
+    window.saveSupabaseConfig = function() {
+      const url = (document.getElementById("sbUrlInput")?.value || "").trim();
+      const key = (document.getElementById("sbAnonKeyInput")?.value || "").trim();
+      const bucket = (document.getElementById("sbBucketInput")?.value || "DSGA PHOTOS").trim();
+      localStorage.setItem(SB_KEYS.URL, url);
+      localStorage.setItem(SB_KEYS.KEY, key);
+      localStorage.setItem(SB_KEYS.BUCKET, bucket);
+      sbClient = null;
+      getSbClient();
+      alert("Supabase configuration saved.");
+    };
+
+    window.testSupabaseConnection = async function() {
+      const client = getSbClient();
+      const cfg = getSbConfig();
+      if (!client) return alert("Enter and save Supabase Project URL and Anon Key first.");
+      const eRes = await client.from("ENTRY FORM 2027").select("*").limit(1);
+      const rRes = await client.from("RESULT 2027").select("*").limit(1);
+      const bRes = await client.storage.from(cfg.bucket).list("", { limit: 1 });
+      alert(
+        "ENTRY FORM 2027: " + (eRes.error ? "ERR " + eRes.error.message : "OK") + "\n" +
+        "RESULT 2027: " + (rRes.error ? "ERR " + rRes.error.message : "OK") + "\n" +
+        "BUCKET (" + cfg.bucket + "): " + (bRes.error ? "ERR " + bRes.error.message : "OK")
+      );
+    };
+
+    function pickCol(row, candidates) {
+      if (!row || typeof row !== "object") return "";
+      const norm = {};
+      for (const [k, v] of Object.entries(row)) {
+        norm[k.trim().toUpperCase().replace(/\s+/g, " ")] = v;
+      }
+      for (const name of candidates) {
+        const key = name.trim().toUpperCase().replace(/\s+/g, " ");
+        if (key in norm && norm[key] !== null && norm[key] !== undefined) {
+          return String(norm[key]).trim();
+        }
+      }
+      return "";
+    }
+
+    function normalizeRankLabel(raw) {
+      const s = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (s === "1" || s === "1ST" || s === "FIRST") return "1ST";
+      if (s === "2" || s === "2ND" || s === "SECOND") return "2ND";
+      if (s === "3" || s === "3RD" || s === "THIRD") return "3RD";
+      return "";
+    }
+
+    const origLoadAllData = window.loadAllData;
+    window.loadAllData = async function() {
+      const client = getSbClient();
+      const pill = document.getElementById("globalSyncPill");
+
+      if (!client) {
+        if (typeof origLoadAllData === "function") return origLoadAllData();
+        return;
+      }
+
+              if (typeof window.restorePasswordFromSheet === "function") { try { await window.restorePasswordFromSheet(); } catch (_) {} }
+if (pill) {
+        pill.textContent = "Syncing Supabase...";
+        pill.className = "sync-pill warn";
+      }
+
+      try {
+        if (typeof loadOrInitOrder === "function") loadOrInitOrder();
+
+        await refreshSupabasePhotoIndex();
+        const [eRes, rRes] = await Promise.all([
+          client.from("ENTRY FORM 2027").select("*"),
+          client.from("RESULT 2027").select("*")
+        ]);
+
+        if (eRes.error) throw new Error("ENTRY FORM 2027: " + eRes.error.message);
+        if (rRes.error) throw new Error("RESULT 2027: " + rRes.error.message);
+
+        const parsedEntries = [];
+        athleteByBibMap = new Map();
+
+        (eRes.data || []).forEach((row, idx) => {
+          const name = pickCol(row, ["NAME OF THE COMPETITORS", "NAME"]).replace(/\s+/g, " ");
+          if (!name || name.toUpperCase() === "NAME OF THE COMPETITORS") return;
+          const sn = pickCol(row, ["S/N", "SN"]) || String(parsedEntries.length + 1);
+          const sl = pickCol(row, ["SL"]) || String(parsedEntries.length + 1);
+          const bib = pickCol(row, ["BIB NO", "BIB NO."]).replace(/\.0$/, "");
+          const regNo = pickCol(row, ["REG NO"]).replace(/\.0$/, "");
+          const club = pickCol(row, ["CLUB"]).replace(/\s+/g, " ");
+          const group = pickCol(row, ["GROUP"]).replace(/\s+/g, " ").toUpperCase();
+          const father = pickCol(row, ["FATHERS NAME", "FATHER'S NAME"]).replace(/\s+/g, " ");
+          const dob = pickCol(row, ["DATE OF BIRTH", "DOB"]);
+          const eventsRaw = pickCol(row, ["EVENTS"]);
+          const eventList = typeof parseEventsCell === "function" ? parseEventsCell(eventsRaw) : [];
+
+          const entryObj = {
+            rowIndex: idx + 2,
+            sn, sl, bib, regNo,
+            regKey: typeof normalizeReg === "function" ? normalizeReg(regNo) : regNo,
+            club, group, name, father, dob,
+            events: eventList,
+            eventsRaw
+          };
+          parsedEntries.push(entryObj);
+          if (bib) athleteByBibMap.set(bib, entryObj);
+        });
+        entries = parsedEntries;
+
+        const parsedResults = [];
+        (rRes.data || []).forEach((row, rIdx) => {
+          const group = pickCol(row, ["GROUP"]).replace(/\s+/g, " ").toUpperCase();
+          const event = typeof normalizeEventName === "function"
+            ? normalizeEventName(pickCol(row, ["EVENTS", "EVENT"]))
+            : pickCol(row, ["EVENTS", "EVENT"]).toUpperCase();
+          const rank = normalizeRankLabel(pickCol(row, ["RANK"]));
+          const bib = pickCol(row, ["BIB NO", "BIB NO."]).replace(/\.0$/, "");
+          const score = pickCol(row, ["SCORE", "RECORD"]);
+          const name = pickCol(row, ["NAME OF THE COMPETITORS", "NAME"]);
+          const dob = pickCol(row, ["DATE OF BIRTH", "DOB"]);
+          const father = pickCol(row, ["FATHERS NAME", "FATHER'S NAME"]);
+          const regNo = pickCol(row, ["REG NO"]).replace(/\.0$/, "");
+          const club = pickCol(row, ["CLUB"]);
+          const remarks = typeof normalizeRemarksValue === "function"
+            ? normalizeRemarksValue(pickCol(row, ["REMARKS"]))
+            : pickCol(row, ["REMARKS"]);
+
+          if (!name || name.toUpperCase().includes("COMPETITOR") || group === "GROUP" || !rank) return;
+
+          const matchedOrder =
+            (eventOrder || []).find(o =>
+              String(o.group || "").trim().toUpperCase() === group &&
+              (typeof areSameEvent === "function" ? areSameEvent(o.event, event) : o.event === event) &&
+              String(o.round || "FINAL").trim().toUpperCase() === "FINAL"
+            ) ||
+            (eventOrder || []).find(o =>
+              String(o.group || "").trim().toUpperCase() === group &&
+              (typeof areSameEvent === "function" ? areSameEvent(o.event, event) : o.event === event)
+            );
+
+          parsedResults.push({
+            eventNo: matchedOrder ? String(matchedOrder.sl) : "",
+            group, event, rank, bib, score, name, dob, father, regNo,
+            regKey: typeof normalizeReg === "function" ? normalizeReg(regNo) : regNo,
+            club, remarks,
+            sheetRowIndex: rIdx,
+            source: "SHEET"
+          });
+        });
+        sheetResults = parsedResults;
+
+        if (typeof refreshOrderFilterOptions === "function") refreshOrderFilterOptions();
+        if (typeof renderOrderTable === "function") renderOrderTable();
+        if (typeof updateFilteredBibDropdown === "function") updateFilteredBibDropdown();
+        if (typeof mergeAllResults === "function") mergeAllResults();
+        if (typeof renderResultsTable === "function") renderResultsTable();
+        if (typeof populateCertDropdowns === "function") populateCertDropdowns(allMergedResults || []);
+        if (typeof renderCertificates === "function") renderCertificates();
+        if (typeof populateAllListDropdowns === "function") populateAllListDropdowns();
+        if (typeof renderAllListTable === "function") renderAllListTable();
+        if (typeof renderClubDataTable === "function") renderClubDataTable();
+        if (typeof populateBibGenDropdowns === "function") populateBibGenDropdowns();
+        if (typeof renderBibSheets === "function") renderBibSheets();
+        if (typeof populateGsEventDropdowns === "function") populateGsEventDropdowns();
+        if (typeof renderGeneratedSheets === "function") renderGeneratedSheets();
+
+        if (pill) {
+          pill.textContent = "Supabase (" + entries.length + " Entries, " + (allMergedResults ? allMergedResults.length : sheetResults.length) + " Results)";
+          pill.className = "sync-pill ok";
+        }
+      } catch (err) {
+        console.error(err);
+        if (pill) {
+          pill.textContent = "Supabase Sync Error";
+          pill.className = "sync-pill warn";
+        }
+      }
+    };
+
+
+    // Resolve photos from Supabase Storage bucket (DSGA PHOTOS) by REG NO with extension fallback
+    window.resolvePhotoUrlsForReg = function(regKey) {
+      const cfg = getSbConfig();
+      const rk = String(regKey || "").trim().replace(/\.0$/, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const urls = [];
+      if (rk && cfg.url && cfg.bucket) {
+        const base = cfg.url.replace(/\/+$/, "") + "/storage/v1/object/public/" + encodeURIComponent(cfg.bucket) + "/";
+        const ver = (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(rk) : "") ||
+                    (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
+        const qs = "?v=" + encodeURIComponent(ver) + "&t=" + encodeURIComponent(String(Date.now()));
+        const candidates = [
+          rk + ".jpg", rk + ".JPG",
+          rk + ".jpeg", rk + ".JPEG",
+          rk + ".png", rk + ".PNG",
+          rk + ".webp", rk + ".WEBP",
+          rk
+        ];
+        candidates.forEach(fn => urls.push(base + encodeURIComponent(fn) + qs));
+      }
+      return [...new Set(urls)];
+    };
+
+    // Helper for <img> tags to cycle candidate URLs if a file extension doesn't exist
+    window.dsgaPhotoOnError = function(imgEl) {
+      if (!imgEl) return;
+      try {
+        const list = JSON.parse(imgEl.getAttribute("data-fallbacks") || "[]");
+        const nextIdx = (parseInt(imgEl.getAttribute("data-fb-idx") || "0", 10)) + 1;
+        if (nextIdx < list.length) {
+          imgEl.setAttribute("data-fb-idx", String(nextIdx));
+          imgEl.src = list[nextIdx];
+          return;
+        }
+      } catch (_) {}
+      imgEl.style.display = "none";
+      if (imgEl.parentElement && !imgEl.parentElement.querySelector(".photo-fallback-txt")) {
+        const span = document.createElement("span");
+        span.className = "photo-fallback-txt";
+        span.style.cssText = "font-size:8px;color:#64748b;text-align:center;line-height:1.1;";
+        span.textContent = "No Photo";
+        imgEl.parentElement.appendChild(span);
+      }
+    };
+
+    // Cache bucket file listing once per sync so exact filenames (even with spaces/prefixes) match
+    window.supabasePhotoFileMap = {};
+    async function refreshSupabasePhotoIndex() {
+      const cfg = (typeof getSbCfg === "function") ? getSbCfg() : {};
+      const sbClient = (typeof getSb === "function" && getSb()) ? getSb() : (typeof getSbClient === "function" ? getSbClient() : null);
+      const bucket = (cfg && cfg.bucket) || (localStorage.getItem("dsga_sb_bucket") || "DSGA PHOTOS").trim();
+      const baseUrl = (cfg && cfg.url) || (localStorage.getItem("dsga_sb_url") || "").trim();
+      if (!sbClient || !sbClient.storage || !bucket || !baseUrl) return;
+      try {
+        window.supabasePhotoFileMap = {};
+        if (typeof masterPhotoMap === "object" && masterPhotoMap) {
+          Object.keys(masterPhotoMap).forEach(k => delete masterPhotoMap[k]);
+        }
+        const map = {};
+        const base = baseUrl.replace(/\/+$/, "") + "/storage/v1/object/public/" + bucket.split("/").map(encodeURIComponent).join("/") + "/";
+        const foldersToScan = [""];
+        const scannedFolders = new Set();
+        const indexItem = (prefix, item) => {
+          if (!item || !item.name) return;
+          const fullPath = prefix ? (prefix + "/" + item.name) : item.name;
+          if (!item.metadata && !item.id && !item.name.includes(".")) {
+            if (!scannedFolders.has(fullPath) && foldersToScan.length < 25) {
+              foldersToScan.push(fullPath);
+            }
+            return;
+          }
+          const stem = item.name.replace(/\.[^.]+$/, "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+          if (stem) {
+            const fileVer = item.updated_at || item.created_at ||
+              (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(stem) : "") ||
+              (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
+            const nonce = (typeof realtimePhotoSyncNonce !== "undefined" ? realtimePhotoSyncNonce : String(Date.now()));
+            const fullUrl = base + fullPath.split("/").map(encodeURIComponent).join("/") +
+              "?v=" + encodeURIComponent(String(fileVer)) + "&r=" + encodeURIComponent(nonce);
+            if (!map[stem]) map[stem] = fullUrl;
+            const stemNoZero = stem.replace(/^0+/, "");
+            if (stemNoZero && !map[stemNoZero]) map[stemNoZero] = fullUrl;
+          }
+        };
+        while (foldersToScan.length > 0) {
+          const prefix = foldersToScan.shift();
+          if (scannedFolders.has(prefix)) continue;
+          scannedFolders.add(prefix);
+          let offset = 0;
+          const limit = 1000;
+          while (true) {
+            const { data, error } = await sbClient.storage.from(bucket).list(prefix, { limit, offset });
+            if (error || !Array.isArray(data) || data.length === 0) break;
+            data.forEach(item => indexItem(prefix, item));
+            if (data.length < limit) break;
+            offset += limit;
+            if (offset >= 10000) break;
+          }
+        }
+        if (Object.keys(map).length > 0) {
+          window.supabasePhotoFileMap = map;
+        }
+      } catch (_) {}
+    }
+
+    const prevResolve = window.resolvePhotoUrlsForReg;
+    window.resolvePhotoUrlsForReg = function(regKey) {
+      const rk = String(regKey || "").trim().replace(/\.0$/, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const ver = (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(rk) : "") ||
+                  (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
+      const bust = (u) => {
+        if (!u || !/^https?:\/\//i.test(u)) return u;
+        const clean = u.replace(/([?&])(v|t|r)=[^&]*/g, "").replace(/[?&]+$/, "");
+        const sep = clean.includes("?") ? "&" : "?";
+        const nonce = (typeof realtimePhotoSyncNonce !== "undefined" ? realtimePhotoSyncNonce : String(Date.now()));
+        return clean + sep + "v=" + encodeURIComponent(ver) + "&r=" + encodeURIComponent(nonce);
+      };
+      const urls = [];
+      if (rk && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rk]) {
+        urls.push(bust(window.supabasePhotoFileMap[rk]));
+      }
+      prevResolve(regKey).forEach(u => {
+        const bu = bust(u);
+        if (!urls.includes(bu)) urls.push(bu);
+      });
+      return urls;
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const cfg = getSbConfig();
+      const uEl = document.getElementById("sbUrlInput");
+      const kEl = document.getElementById("sbAnonKeyInput");
+      const bEl = document.getElementById("sbBucketInput");
+      if (uEl) uEl.value = cfg.url;
+      if (kEl) kEl.value = cfg.key;
+      if (bEl) bEl.value = cfg.bucket;
+      if (cfg.url && cfg.key) {
+        setTimeout(() => window.loadAllData(), 50);
+      }
+    });
+
+    function hydrateSupabasePhotos() {
+      if (!window.supabasePhotoFileMap || !Object.keys(window.supabasePhotoFileMap).length) return;
+      document.querySelectorAll("img").forEach(img => {
+        if (img.classList.contains("dsga-brand-logo") || img.classList.contains("circ-logo") || img.classList.contains("gs-logo") || img.classList.contains("bib-slip-logo")) return;
+        const container = img.closest(".all-list-photo-wrap, .photo-box, .gs-photo-wrap, .bib-slip-photo, .auto-preview-photo");
+        if (!container) return;
+        const row = img.closest("tr");
+        let regCandidate = "";
+        if (row) {
+          const cells = row.querySelectorAll("td");
+          for (const td of cells) {
+            const txt = (td.textContent || "").trim();
+            if (/^27\d{3,}$/.test(txt)) { regCandidate = txt; break; }
+          }
+        }
+        if (!regCandidate) {
+          const alt = (img.getAttribute("alt") || "").trim();
+          if (/^27\d{3,}$/.test(alt)) regCandidate = alt;
+        }
+        const rk = regCandidate.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+        if (rk && window.supabasePhotoFileMap[rk] && img.src !== window.supabasePhotoFileMap[rk]) {
+          img.src = window.supabasePhotoFileMap[rk];
+        }
+      });
+    }
+    setInterval(hydrateSupabasePhotos, 1200);
+
+  })();
+</script>
+
+
+<script>
+  // =========================================================================
+  // SUPABASE-ONLY OVERRIDE LAYER (ZERO GOOGLE SHEETS / DRIVE / SUPABASE)
+  // =========================================================================
+  (function() {
+    const SB_URL_KEY = "dsga_sb_url";
+    const SB_KEY_KEY = "dsga_sb_key";
+    const SB_BUCKET_KEY = "dsga_sb_bucket";
+    const TABLES = {
+      ENTRY: "ENTRY FORM 2027",
+      RESULT: "RESULT 2027",
+      ORDER: "ORDER OF EVENTS",
+      PASSWORD: "PASSWORD",
+      MASTER: "MASTER",
+      PHOTO_INDEX: "PHOTO_INDEX"
+    };
+
+    let _sbOnlyClient = null;
+    window.supabasePhotoFileMap = window.supabasePhotoFileMap || {};
+    window.supabasePhotoByBibMap = window.supabasePhotoByBibMap || {};
+
+    function getSbCfg() {
+      const url = (localStorage.getItem(SB_URL_KEY) || localStorage.getItem("dsga_2027_sb_url_v1") || "").trim();
+      const key = (localStorage.getItem(SB_KEY_KEY) || localStorage.getItem("dsga_2027_sb_key_v1") || "").trim();
+      const bucket = (localStorage.getItem(SB_BUCKET_KEY) || localStorage.getItem("dsga_2027_sb_bucket_v1") || "DSGA PHOTOS").trim() || "DSGA PHOTOS";
+      return { url, key, bucket };
+    }
+
+    function getSb() {
+      const cfg = getSbCfg();
+      if (!cfg.url || !cfg.key || !window.supabase || typeof window.supabase.createClient !== "function") {
+        return null;
+      }
+      if (!_sbOnlyClient || _sbOnlyClient.__u !== cfg.url || _sbOnlyClient.__k !== cfg.key) {
+        _sbOnlyClient = window.supabase.createClient(cfg.url, cfg.key);
+        _sbOnlyClient.__u = cfg.url;
+        _sbOnlyClient.__k = cfg.key;
+      }
+      return _sbOnlyClient;
+    }
+
+    function normKey(val) {
+      return String(val || "").trim().replace(/\.0$/, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function pick(row, candidates) {
+      if (!row || typeof row !== "object") return "";
+      const norm = {};
+      for (const [k, v] of Object.entries(row)) {
+        norm[k.trim().toUpperCase().replace(/\s+/g, " ")] = v;
+      }
+      for (const name of candidates) {
+        const key = name.trim().toUpperCase().replace(/\s+/g, " ");
+        if (key in norm && norm[key] !== null && norm[key] !== undefined) {
+          return String(norm[key]).trim();
+        }
+      }
+      return "";
+    }
+
+    // Keep legacy SB_KEYS / saveSupabaseConfig / testSupabaseConnection synced with both key sets
+    window.saveSupabaseConfig = function() {
+      const url = (document.getElementById("sbUrlInput")?.value || "").trim();
+      const key = (document.getElementById("sbAnonKeyInput")?.value || "").trim();
+      const bucket = (document.getElementById("sbBucketInput")?.value || "DSGA PHOTOS").trim() || "DSGA PHOTOS";
+      localStorage.setItem(SB_URL_KEY, url);
+      localStorage.setItem(SB_KEY_KEY, key);
+      localStorage.setItem(SB_BUCKET_KEY, bucket);
+      localStorage.setItem("dsga_2027_sb_url_v1", url);
+      localStorage.setItem("dsga_2027_sb_key_v1", key);
+      localStorage.setItem("dsga_2027_sb_bucket_v1", bucket);
+      _sbOnlyClient = null;
+      getSb();
+      if (typeof window.updateSheetWriteStatusBadge === "function") window.updateSheetWriteStatusBadge();
+      alert("Supabase configuration saved.");
+    };
+
+    window.testSupabaseConnection = async function() {
+      const sb = getSb();
+      const cfg = getSbCfg();
+      if (!sb) return alert("Enter and save Supabase Project URL and Anon Key first.");
+      const eRes = await sb.from(TABLES.ENTRY).select("*").limit(1);
+      const rRes = await sb.from(TABLES.RESULT).select("*").limit(1);
+      const mRes = await sb.from(TABLES.MASTER).select("*").limit(10000);
+      const bRes = await sb.storage.from(cfg.bucket).list("", { limit: 20 });
+      const fileCount = Array.isArray(bRes.data) ? bRes.data.length : 0;
+      alert(
+        "ENTRY FORM 2027: " + (eRes.error ? "ERR " + eRes.error.message : "OK") + "\n" +
+        "RESULT 2027: " + (rRes.error ? "ERR " + rRes.error.message : "OK") + "\n" +
+        "BUCKET (" + cfg.bucket + "): " + (bRes.error ? "ERR " + bRes.error.message : "OK (" + fileCount + " items)")
+      );
+    };
+
+
+    // Fetch MASTER table and use it to enrich entries & fill missing details
+    async function loadMasterTableMap(sb) {
+      const map = new Map();
+      try {
+        const allRows = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const { data, error } = await sb.from(TABLES.MASTER).select("*").range(from, from + pageSize - 1);
+          if (error) {
+            if (from === 0) return { map, rows: [], error: error.message };
+            break;
+          }
+          if (!Array.isArray(data) || data.length === 0) break;
+          allRows.push(...data);
+          if (data.length < pageSize) break;
+          from += pageSize;
+          if (from >= 20000) break;
+        }
+        allRows.forEach((row) => {
+          const regNo = pick(row, ["REG NO"]).replace(/\.0$/, "");
+          const rk = normKey(regNo);
+          const item = {
+            sn: pick(row, ["S/N", "SN"]),
+            group: pick(row, ["GROUP"]).replace(/\s+/g, " ").toUpperCase(),
+            father: pick(row, ["FATHERS NAME", "FATHER'S NAME"]).replace(/\s+/g, " "),
+            dob: pick(row, ["DATE OF BIRTH", "DOB"]),
+            eventsRaw: pick(row, ["EVENTS"]),
+            regNo: regNo,
+            regKey: rk,
+            club: pick(row, ["CLUB"]).replace(/\s+/g, " "),
+            name: pick(row, ["NAME OF COMPETITORS", "NAME OF THE COMPETITORS", "NAME"]).replace(/\s+/g, " ")
+          };
+          if (rk) map.set(rk, item);
+        });
+        return { map, rows: allRows };
+      } catch (e) {
+        return { map, rows: [], error: e && e.message ? e.message : String(e) };
+      }
+    }
+
+    // Disable all Supabase / Supabase URL helpers
+    window.getAppsScriptUrl = function() { return ""; };
+    window.saveAppsScriptUrl = function() { alert("This app uses Supabase only."); };
+    window.testAppsScriptConnection = function() { return window.testSupabaseConnection(); };
+    window.fetchSheetQuery = async function() { return null; };
+    window.loadDriveFolderPhotos = async function() { return {}; };
+    window.loadMasterPhotoSheets = async function() { return { pIdx: {}, mIdx: {} }; };
+
+    // Recursively list Supabase Storage bucket (handles root files + subfolders + signed/public URLs)
+    async function listBucketRecursive(sb, bucket, prefix, depth, outFiles) {
+      if (depth > 3) return;
+      const { data, error } = await sb.storage.from(bucket).list(prefix, { limit: 1000 });
+      if (error || !Array.isArray(data)) return;
+      for (const item of data) {
+        if (!item || !item.name) continue;
+        const fullPath = prefix ? (prefix.replace(/\/+$/, "") + "/" + item.name) : item.name;
+        const isFolder = !item.metadata && item.id === null;
+        if (isFolder) {
+          await listBucketRecursive(sb, bucket, fullPath, depth + 1, outFiles);
+        } else {
+          outFiles.push(fullPath);
+        }
+      }
+    }
+
+    async function refreshSupabasePhotoIndex() {
+      const sb = getSb();
+      const cfg = getSbCfg();
+      if (!sb || !cfg.bucket) return;
+      try {
+        const files = [];
+        await listBucketRecursive(sb, cfg.bucket, "", 0, files);
+        const map = {};
+        const base = cfg.url.replace(/\/+$/, "") + "/storage/v1/object/public/" + encodeURIComponent(cfg.bucket) + "/";
+        for (const fullPath of files) {
+          const encodedPath = fullPath.split("/").map(encodeURIComponent).join("/");
+          const pubUrl = base + encodedPath;
+          const fileName = fullPath.split("/").pop() || fullPath;
+          const stem = normKey(fileName.replace(/\.[^.]+$/, ""));
+          if (stem && !map[stem]) {
+            map[stem] = pubUrl;
+          }
+          // Also index by BIB- prefix if filename is like BIB101_27001.jpg or 101.jpg
+          const bibMatch = fileName.match(/^BIB[_-]?([A-Z0-9]+)/i);
+          if (bibMatch) {
+            const bk = normKey(bibMatch[1]);
+            if (bk && !window.supabasePhotoByBibMap[bk]) {
+              window.supabasePhotoByBibMap[bk] = pubUrl;
+            }
+          }
+        }
+        window.supabasePhotoFileMap = map;
+      } catch (err) {
+        console.warn("Supabase photo index error:", err);
+      }
+    }
+    window.refreshSupabasePhotoIndex = refreshSupabasePhotoIndex;
+
+    // Build lookup for direct photo URLs from ENTRY FORM columns or Storage bucket
+    function findPhotoUrlForEntry(ent) {
+      if (!ent) return "";
+      const direct = ent.photoUrl || ent.photo || "";
+      if (/^https?:\/\//i.test(direct)) return direct;
+      const rk = normKey(ent.regKey || ent.regNo);
+      if (rk && window.supabasePhotoFileMap[rk]) return window.supabasePhotoFileMap[rk];
+      const bk = normKey(ent.bib);
+      if (bk && window.supabasePhotoByBibMap[bk]) return window.supabasePhotoByBibMap[bk];
+      if (bk && window.supabasePhotoFileMap[bk]) return window.supabasePhotoFileMap[bk];
+      return "";
+    }
+
+    // Supabase-only photo URL resolution (zero Supabase Storage fallbacks)
+    window.resolvePhotoUrlsForReg = function(regKey) {
+      const cfg = getSbCfg();
+      const rk = normKey(regKey);
+      const urls = [];
+      if (rk && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rk]) {
+        urls.push(window.supabasePhotoFileMap[rk]);
+      }
+      if (rk && window.supabasePhotoByBibMap && window.supabasePhotoByBibMap[rk]) {
+        const bu = window.supabasePhotoByBibMap[rk];
+        if (!urls.includes(bu)) urls.push(bu);
+      }
+      if (rk && cfg.url && cfg.bucket) {
+        const base = cfg.url.replace(/\/+$/, "") + "/storage/v1/object/public/" + encodeURIComponent(cfg.bucket) + "/";
+        [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG", ".webp", ".WEBP", ""].forEach(ext => {
+          const u = base + encodeURIComponent(rk + ext);
+          if (!urls.includes(u)) urls.push(u);
+        });
+      }
+      return urls;
+    };
+
+    window.dsgaPhotoOnError = function(imgEl) {
+      if (!imgEl) return;
+      try {
+        const list = JSON.parse(imgEl.getAttribute("data-fallbacks") || "[]");
+        const nextIdx = (parseInt(imgEl.getAttribute("data-fb-idx") || "0", 10)) + 1;
+        if (nextIdx < list.length) {
+          imgEl.setAttribute("data-fb-idx", String(nextIdx));
+          imgEl.src = list[nextIdx];
+          return;
+        }
+      } catch (_) {}
+      imgEl.style.display = "none";
+      if (imgEl.parentElement && !imgEl.parentElement.querySelector(".photo-fallback-txt")) {
+        const span = document.createElement("span");
+        span.className = "photo-fallback-txt";
+        span.style.cssText = "font-size:8px;color:#64748b;text-align:center;line-height:1.1;";
+        span.textContent = "No Photo";
+        imgEl.parentElement.appendChild(span);
+      }
+    };
+
+    function hydrateSupabasePhotos() {
+      const hasFiles = window.supabasePhotoFileMap && Object.keys(window.supabasePhotoFileMap).length > 0;
+      const entryByReg = new Map();
+      const entryByBib = new Map();
+      (entries || []).forEach(ent => {
+        const rk = normKey(ent.regKey || ent.regNo);
+        const bk = normKey(ent.bib);
+        if (rk) entryByReg.set(rk, ent);
+        if (bk) entryByBib.set(bk, ent);
+      });
+
+      // Hydrate empty photo containers in All List, Score Sheets, BIB Slips, and Podium Previews
+      document.querySelectorAll(".all-list-photo-wrap, .photo-box, .gs-photo-wrap, .bib-slip-photo, .auto-preview-photo").forEach(box => {
+        let img = box.querySelector("img");
+        const row = box.closest("tr");
+        let regCandidate = "";
+        let bibCandidate = "";
+
+        if (row) {
+          const cells = Array.from(row.querySelectorAll("td"));
+          for (const td of cells) {
+            const txt = (td.textContent || "").trim();
+            if (!bibCandidate && /^\d{1,4}$/.test(txt)) bibCandidate = txt;
+            const rk = normKey(txt);
+            if (rk && entryByReg.has(rk)) { regCandidate = rk; break; }
+          }
+        }
+        if (!regCandidate && img) {
+          const altRk = normKey(img.getAttribute("alt") || "");
+          if (entryByReg.has(altRk)) regCandidate = altRk;
+        }
+        if (!regCandidate && bibCandidate && entryByBib.has(normKey(bibCandidate))) {
+          regCandidate = normKey(entryByBib.get(normKey(bibCandidate)).regNo);
+        }
+
+        const ent = regCandidate ? entryByReg.get(regCandidate) : null;
+        const url = findPhotoUrlForEntry(ent) || (regCandidate && hasFiles ? window.supabasePhotoFileMap[regCandidate] : "");
+        if (!url) return;
+
+        if (!img) {
+          img = document.createElement("img");
+          img.alt = regCandidate || bibCandidate || "Athlete";
+          img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+          img.onerror = function() { window.dsgaPhotoOnError(this); };
+          box.innerHTML = "";
+          box.appendChild(img);
+        } else {
+          img.style.display = "block";
+          const fb = box.querySelector(".photo-fallback-txt, .all-list-photo-empty, .gs-photo-empty, .bib-slip-photo-empty");
+          if (fb) fb.remove();
+        }
+        if (img.src !== url) {
+          img.src = url;
+        }
+      });
+    }
+
+    // Update status badge on Tab 6 (Results) to reflect Supabase
+    window.updateSheetWriteStatusBadge = function() {
+      const badge = document.getElementById("resSheetWriteStatus");
+      if (!badge) return;
+      if (getSb()) {
+        badge.className = "badge badge-green";
+        badge.style.padding = "5px 9px";
+        badge.textContent = "✓ Direct Supabase Sync Active";
+        badge.title = "Reads, writes, edits, and deletions sync directly with Supabase.";
+      } else {
+        badge.className = "badge badge-amber";
+        badge.style.padding = "5px 9px";
+        badge.textContent = "⚠ Configure Supabase in Tab 8";
+        badge.title = "Enter your Supabase Project URL and Anon Key in Tab 8 (Supabase DB Setup).";
+      }
+    };
+
+    // Password sync via Supabase PASSWORD table (supports password / PASSWORD / pass / value columns & updates existing row)
+    let _passwordTableCol = null;
+
+    async function detectPasswordColumn(sb, sampleRow) {
+      if (_passwordTableCol) return _passwordTableCol;
+      const candidates = ["password", "PASSWORD", "pass", "PASS", "value", "VALUE"];
+      if (sampleRow && typeof sampleRow === "object") {
+        const keys = Object.keys(sampleRow);
+        for (const c of candidates) {
+          if (keys.includes(c)) {
+            _passwordTableCol = c;
+            return c;
+          }
+        }
+        const ci = keys.find(k => /pass|pwd|value/i.test(k));
+        if (ci) {
+          _passwordTableCol = ci;
+          return ci;
+        }
+      }
+      return "password";
+    }
+
+    window.syncPasswordToSheet = async function(newPw) {
+      const sb = getSb();
+      if (!sb) return false;
+      const val = String(newPw || "");
+      try {
+        const { data: existing, error: selErr } = await sb.from(TABLES.PASSWORD).select("*").limit(10);
+        if (selErr) {
+          console.warn("PASSWORD table read warning:", selErr.message || selErr);
+        }
+        const rows = Array.isArray(existing) ? existing : [];
+        const col = await detectPasswordColumn(sb, rows[0]);
+
+        if (rows.length > 0) {
+          const first = rows[0];
+          const rowCols = Object.keys(first);
+          const idCol = rowCols.find(k => k === "id" || k === "ID" || k === "uuid");
+          if (idCol && first[idCol] !== undefined) {
+            const { error: updErr } = await sb.from(TABLES.PASSWORD).update({ [col]: val }).eq(idCol, first[idCol]);
+            if (!updErr) return true;
+          }
+          const prevVal = first[col] ?? first["password"] ?? first["PASSWORD"] ?? "";
+          const { error: updErr2 } = await sb.from(TABLES.PASSWORD).update({ [col]: val }).eq(col, prevVal);
+          if (!updErr2) return true;
+        }
+
+        // Try insert with detected column, then fallback columns
+        for (const tryCol of [col, "password", "PASSWORD", "value"]) {
+          const { error: insErr } = await sb.from(TABLES.PASSWORD).insert([{ [tryCol]: val }]);
+          if (!insErr) {
+            _passwordTableCol = tryCol;
+            return true;
+          }
+        }
+        return false;
+      } catch (e) {
+        console.error("syncPasswordToSheet error:", e);
+        return false;
+      }
+    };
+
+    window.restorePasswordFromSheet = async function() {
+      const sb = getSb();
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from(TABLES.PASSWORD).select("*").limit(10);
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const row = data[0];
+          _passwordTableCol = await detectPasswordColumn(sb, row);
+          const pw = pick(row, ["PASSWORD", "password", "PASS", "pass", "VALUE", "value"]);
+          if (pw) localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, String(pw));
+        }
+      } catch (_) {}
+    };
+
+    window.postToAppsScript = async function(payload) {
+      const sb = getSb();
+      if (!sb) return { ok: false, reason: "Supabase is not configured in Tab 8." };
+      const act = payload && payload.action;
+      try {
+        if (act === "ping") return { ok: true, data: { message: "Connected to Supabase." } };
+        if (act === "savePassword") return { ok: await window.syncPasswordToSheet(payload.password) };
+        if (act === "saveOrderOfEvents") { await window.saveOrderToSheet(true); return { ok: true }; }
+        if (act === "bulkUpsertResults" || act === "upsertEventResults" || act === "appendResults" || act === "deleteEventResults") {
+          const merged = allMergedResults || [];
+          const { error: delErr } = await sb.from(TABLES.RESULT).delete().neq("GROUP", "__NEVER__");
+          if (delErr) {
+            await sb.from(TABLES.RESULT).delete().not("RANK", "is", null);
+          }
+          if (merged.length > 0) {
+            const res = await insertResultRowsWithSchemaFallback(sb, merged);
+            if (!res.ok) return { ok: false, reason: res.error.message || String(res.error) };
+          }
+          return { ok: true };
+        }
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, reason: err.message || String(err) };
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const cfg = getSbCfg();
+      const uEl = document.getElementById("sbUrlInput");
+      const kEl = document.getElementById("sbAnonKeyInput");
+      const bEl = document.getElementById("sbBucketInput");
+      if (uEl) uEl.value = cfg.url;
+      if (kEl) kEl.value = cfg.key;
+      if (bEl) bEl.value = cfg.bucket;
+      window.updateSheetWriteStatusBadge();
+      if (cfg.url && cfg.key) {
+        setTimeout(() => window.loadAllData(), 50);
+      }
+    });
+
+    setInterval(hydrateSupabasePhotos, 1200);
+
+    // =====================================================================
+    // TAB 9: MASTER EDITOR (SEARCH BY NAME OR REG NO + PHOTO UPLOAD)
+    // =====================================================================
+    let masterEditorRows = [];
+    let masterEditingOriginalRegKey = "";
+
+    function setMasterStatus(msg, isErr) {
+      const el = document.getElementById("masterEditStatusMsg");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.style.color = isErr ? "#dc2626" : "#16a34a";
+    }
+
+    function updateMasterPhotoPreview(url) {
+      const wrap = document.getElementById("mEditPhotoPreviewWrap");
+      if (!wrap) return;
+      if (url && String(url).trim()) {
+        wrap.innerHTML = `<img src="${String(url).trim().replace(/"/g, "&quot;")}" alt="Preview" onerror="this.parentNode.innerHTML='<span class=\'all-list-photo-empty\'>No Photo</span>'">`;
+      } else {
+        wrap.innerHTML = '<span class="all-list-photo-empty">No Photo</span>';
+      }
+    }
+
+    window.onMasterPhotoFileChange = function(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => updateMasterPhotoPreview(reader.result);
+      reader.readAsDataURL(file);
+    };
+
+    const MASTER_FIXED_GROUPS = [
+      "14 Y BOYS", "14 Y GIRLS",
+      "16 Y BOYS", "16 Y GIRLS",
+      "18 Y BOYS", "18 Y GIRLS",
+      "20 Y BOYS", "20 Y GIRLS",
+      "MEN", "WOMEN"
+    ];
+
+    window.onMasterGroupSelectChange = function(sel) {
+      const customEl = document.getElementById("mEditGroupCustom");
+      if (!customEl) return;
+      if (sel.value === "__NEW__") {
+        customEl.style.display = "block";
+        customEl.value = "";
+        customEl.focus();
+      } else {
+        customEl.style.display = "none";
+        customEl.value = "";
+      }
+    };
+
+    window.onMasterClubSelectChange = function(sel) {
+      const customEl = document.getElementById("mEditClubCustom");
+      if (!customEl) return;
+      if (sel.value === "__NEW__") {
+        customEl.style.display = "block";
+        customEl.value = "";
+        customEl.focus();
+      } else {
+        customEl.style.display = "none";
+        customEl.value = "";
+      }
+    };
+
+    function getMasterFormGroupValue() {
+      const sel = document.getElementById("mEditGroup");
+      const customEl = document.getElementById("mEditGroupCustom");
+      if (sel && sel.value === "__NEW__") {
+        return (customEl ? customEl.value : "").trim().toUpperCase();
+      }
+      return (sel ? sel.value : "").trim().toUpperCase();
+    }
+
+    function getMasterFormClubValue() {
+      const sel = document.getElementById("mEditClub");
+      const customEl = document.getElementById("mEditClubCustom");
+      if (sel && sel.value === "__NEW__") {
+        return (customEl ? customEl.value : "").trim();
+      }
+      return (sel ? sel.value : "").trim();
+    }
+
+    function populateMasterFormDropdowns(selectedGroup, selectedClub) {
+      const gSel = document.getElementById("mEditGroup");
+      const gCustom = document.getElementById("mEditGroupCustom");
+      const cSel = document.getElementById("mEditClub");
+      const cCustom = document.getElementById("mEditClubCustom");
+
+      if (gSel) {
+        const curG = selectedGroup !== undefined
+          ? String(selectedGroup || "").trim().toUpperCase()
+          : (gSel.value === "__NEW__" ? "__NEW__" : String(gSel.value || "").trim().toUpperCase());
+        const opts = MASTER_FIXED_GROUPS.map(g => `<option value="${g}">${g}</option>`).join("") +
+          '<option value="__NEW__">+ Add New Group...</option>';
+        gSel.innerHTML = '<option value="">-- Select Group --</option>' + opts;
+        if (curG === "__NEW__") {
+          gSel.value = "__NEW__";
+          if (gCustom) gCustom.style.display = "block";
+        } else if (MASTER_FIXED_GROUPS.includes(curG)) {
+          gSel.value = curG;
+          if (gCustom) { gCustom.style.display = "none"; gCustom.value = ""; }
+        } else if (curG) {
+          gSel.value = "__NEW__";
+          if (gCustom) { gCustom.style.display = "block"; gCustom.value = curG; }
+        } else {
+          gSel.value = "";
+          if (gCustom) { gCustom.style.display = "none"; gCustom.value = ""; }
+        }
+      }
+
+      if (cSel) {
+        const curC = selectedClub !== undefined
+          ? String(selectedClub || "").trim()
+          : (cSel.value === "__NEW__" ? "__NEW__" : String(cSel.value || "").trim());
+        const clubs = [...new Set(masterEditorRows.map(r => String(r.club || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const opts = clubs.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("") +
+          '<option value="__NEW__">+ Add New Club...</option>';
+        cSel.innerHTML = '<option value="">-- Select Club --</option>' + opts;
+        if (curC === "__NEW__") {
+          cSel.value = "__NEW__";
+          if (cCustom) cCustom.style.display = "block";
+        } else if (clubs.includes(curC)) {
+          cSel.value = curC;
+          if (cCustom) { cCustom.style.display = "none"; cCustom.value = ""; }
+        } else if (curC) {
+          cSel.value = "__NEW__";
+          if (cCustom) { cCustom.style.display = "block"; cCustom.value = curC; }
+        } else {
+          cSel.value = "";
+          if (cCustom) { cCustom.style.display = "none"; cCustom.value = ""; }
+        }
+      }
+    }
+
+    window.clearMasterEditorForm = function() {
+      masterEditingOriginalRegKey = "";
+      ["mEditRegNo", "mEditBibNo", "mEditGroup", "mEditGroupCustom", "mEditName", "mEditFather", "mEditDob", "mEditClub", "mEditClubCustom", "mEditEvents", "mEditPhotoUrl"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      ["mEditGroupCustom", "mEditClubCustom"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      const fEl = document.getElementById("mEditPhotoFile");
+      if (fEl) fEl.value = "";
+      updateMasterPhotoPreview("");
+      setMasterStatus("");
+    };
+
+    window.resetMasterEditorFilters = function() {
+      const s = document.getElementById("masterSearchInput");
+      const g = document.getElementById("masterGroupFilter");
+      if (s) s.value = "";
+      if (g) g.value = "ALL";
+      renderMasterEditorTable();
+    };
+
+    window.editMasterRecordByReg = function(regKey) {
+      const rec = masterEditorRows.find(r => r.regKey === regKey);
+      if (!rec) return;
+      masterEditingOriginalRegKey = rec.regKey;
+      populateMasterFormDropdowns(rec.group || "", rec.club || "");
+      document.getElementById("mEditRegNo").value = rec.regNo || "";
+      const _bibEl = document.getElementById("mEditBibNo");
+      if (_bibEl) _bibEl.value = rec.entryBib || "";
+      document.getElementById("mEditGroup").value = rec.group || "";
+      document.getElementById("mEditName").value = rec.name || "";
+      document.getElementById("mEditFather").value = rec.father || "";
+      document.getElementById("mEditDob").value = rec.dob || "";
+      document.getElementById("mEditClub").value = rec.club || "";
+      document.getElementById("mEditEvents").value = rec.eventsRaw || "";
+      const rk = rec.regKey || "";
+      const rkNoZero = rk.replace(/^0+/, "");
+      const idxMap = window.supabasePhotoIndexMap || {};
+      const fileMap = window.supabasePhotoFileMap || {};
+      const photoUrl = rec.photoUrl || idxMap[rk] || (rkNoZero && idxMap[rkNoZero]) || fileMap[rk] || (rkNoZero && fileMap[rkNoZero]) || "";
+      document.getElementById("mEditPhotoUrl").value = photoUrl;
+      const fEl = document.getElementById("mEditPhotoFile");
+      if (fEl) fEl.value = "";
+      updateMasterPhotoPreview(photoUrl);
+      setMasterStatus("Editing REG NO: " + (rec.regNo || rec.regKey), false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.renderMasterEditorTable = function() {
+      const tbody = document.getElementById("masterEditorTableBody");
+      const badge = document.getElementById("masterEditCountBadge");
+      const gSel = document.getElementById("masterGroupFilter");
+      if (!tbody) return;
+
+      const q = (document.getElementById("masterSearchInput")?.value || "").trim().toLowerCase();
+      const gf = document.getElementById("masterGroupFilter")?.value || "ALL";
+
+      if (gSel) {
+        const cur = gSel.value || "ALL";
+        const groups = [...new Set(masterEditorRows.map(r => r.group).filter(Boolean))].sort();
+        gSel.innerHTML = '<option value="ALL">All Groups</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join("");
+        if (groups.includes(cur)) gSel.value = cur;
+      }
+      populateMasterFormDropdowns();
+
+      const qNorm = q.replace(/[^a-z0-9]/g, "");
+      const filtered = masterEditorRows.filter(r => {
+        if (gf !== "ALL" && String(r.group || "").trim().toUpperCase() !== gf) return false;
+        if (!q) return true;
+        const nameStr = String(r.name || "").toLowerCase();
+        const regStr = String(r.regNo || "").toLowerCase();
+        const regKeyStr = String(r.regKey || "").toLowerCase();
+        const nameMatch = nameStr.includes(q);
+        const regMatch = regStr.includes(q) || (qNorm && regKeyStr.includes(qNorm));
+        return nameMatch || regMatch;
+      });
+
+      if (badge) badge.textContent = filtered.length + " / " + masterEditorRows.length + " Records";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">No matching records found by Name or REG NO</td></tr>';
+        return;
+      }
+
+            const compareRegDesc = (a, b) => {
+        const rawA = String(a?.regNo ?? a?.regKey ?? "").trim();
+        const rawB = String(b?.regNo ?? b?.regKey ?? "").trim();
+        const numA = Number(rawA.replace(/[^0-9.-]/g, ""));
+        const numB = Number(rawB.replace(/[^0-9.-]/g, ""));
+        const isNumA = rawA !== "" && Number.isFinite(numA);
+        const isNumB = rawB !== "" && Number.isFinite(numB);
+        if (isNumA && isNumB && numB !== numA) return numB - numA;
+        return rawB.localeCompare(rawA, undefined, { numeric: true, sensitivity: "base" });
+      };
+      const sortedFiltered = [...filtered].sort(compareRegDesc);
+
+      tbody.innerHTML = sortedFiltered.map(r => {
+        const rk = r.regKey || "";
+        const rkNoZero = rk.replace(/^0+/, "");
+        const idxMap = window.supabasePhotoIndexMap || {};
+        const fileMap = window.supabasePhotoFileMap || {};
+        const candidateUrls = [];
+        const addUrl = (u) => {
+          const s = String(u || "").trim();
+          if (s && !candidateUrls.includes(s)) candidateUrls.push(s);
+        };
+        addUrl(r.photoUrl);
+        addUrl(idxMap[rk]);
+        if (rkNoZero) addUrl(idxMap[rkNoZero]);
+        addUrl(fileMap[rk]);
+        if (rkNoZero) addUrl(fileMap[rkNoZero]);
+        if (typeof window.resolvePhotoUrlsForReg === "function" && rk) {
+          try {
+            window.resolvePhotoUrlsForReg(rk).forEach(addUrl);
+          } catch (_) {}
+        }
+        const pUrl = candidateUrls[0] || "";
+        const photoHtml = pUrl
+          ? `<img src="${pUrl.replace(/"/g, "&quot;")}" data-urls="${candidateUrls.join("||").replace(/"/g, "&quot;")}" data-idx="0" alt="${(r.regNo || "").replace(/"/g, "&quot;")}" onerror="handleAllListPhotoError(this)">`
+          : '<span class="all-list-photo-empty">No Photo</span>';
+        const safeKey = (r.regKey || "").replace(/'/g, "\\'");
+        return `
+          <tr>
+            <td><div class="all-list-photo-wrap">${photoHtml}</div></td>
+            <td><strong>${r.regNo || ""}</strong></td>
+            <td><strong style="color:#1d4ed8;">${r.entryBib || "—"}</strong></td>
+            <td>${r.group || ""}</td>
+            <td><strong>${r.name || ""}</strong></td>
+            <td>${r.father || ""}</td>
+            <td>${r.dob || ""}</td>
+            <td>${r.club || ""}</td>
+            <td>${r.eventsRaw || ""}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="editMasterRecordByReg('${safeKey}')">✎ Edit</button>
+              ${r.inEntryForm
+                ? `<span class="badge badge-green" style="margin-left:4px;" title="In ENTRY FORM 2027 (SL ${r.entrySl || '-'}, BIB ${r.entryBib || '-'})">In Entry</span>
+                   <button type="button" class="btn btn-danger btn-sm" style="margin-left:4px;" onclick="removeMasterRecordFromEntryForm('${safeKey}')" title="Remove from ENTRY FORM 2027">🗑 Remove</button>`
+                : `<button type="button" class="btn btn-success btn-sm" style="margin-left:4px;" onclick="addMasterRecordToEntryForm('${safeKey}')" title="Add full record to ENTRY FORM 2027 with next SL NO &amp; BIB NO">+ Add to Entry</button>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error((label || "Request") + " timed out after " + ms + "ms")), ms))
+      ]);
+    }
+
+    let masterEditorLoading = false;
+    window.loadMasterEditorList = async function() {
+      if (masterEditorLoading) return;
+      masterEditorLoading = true;
+      try {
+        const sb = getSb();
+        if (!sb) {
+          setMasterStatus("Configure Supabase in Tab 8 first.", true);
+          return;
+        }
+        setMasterStatus("Loading MASTER from Supabase...", false);
+
+        // Await photo index refresh + PHOTO_INDEX table so MASTER table photos render on first load
+        window.supabasePhotoIndexMap = window.supabasePhotoIndexMap || {};
+        try {
+          const idxResp = await withTimeout(
+            sb.from(TABLES.PHOTO_INDEX || "PHOTO_INDEX").select("*").limit(5000),
+            4000,
+            "PHOTO_INDEX query"
+          );
+          if (idxResp && !idxResp.error && Array.isArray(idxResp.data)) {
+            const idxMap = {};
+            idxResp.data.forEach(row => {
+              const regRaw = pick(row, ["REG NO", "REG_NO", "REGNO", "REG"]);
+              const link = pick(row, ["INDEX_PHOTO", "INDEX PHOTO", "PHOTO", "PHOTO URL", "URL"]);
+              const rk = normKey(regRaw);
+              if (rk && link) {
+                idxMap[rk] = link;
+                const rkNoZero = rk.replace(/^0+/, "");
+                if (rkNoZero && !idxMap[rkNoZero]) idxMap[rkNoZero] = link;
+              }
+            });
+            window.supabasePhotoIndexMap = idxMap;
+          }
+        } catch (_) {}
+
+        if (typeof refreshSupabasePhotoIndex === "function") {
+          try {
+            await withTimeout(refreshSupabasePhotoIndex(), 3500, "Photo index");
+          } catch (_) {}
+        }
+
+        let rows = [];
+        let lastErr = "";
+
+        try {
+          const info = await withTimeout(loadMasterTableMap(sb), 8000, "MASTER query");
+          if (info && Array.isArray(info.rows) && info.rows.length > 0) {
+            rows = info.rows;
+          }
+        } catch (e) {
+          lastErr = e && e.message ? e.message : String(e);
+        }
+
+        if (rows.length === 0) {
+          try {
+            const resp = await withTimeout(sb.from(TABLES.MASTER).select("*").limit(10000), 10000, "MASTER fallback query");
+            if (resp && resp.error) {
+              lastErr = resp.error.message || "Query error";
+            } else if (resp && Array.isArray(resp.data)) {
+              rows = resp.data;
+            }
+          } catch (e) {
+            lastErr = e && e.message ? e.message : String(e);
+          }
+        }
+
+        // Build lookup map of ENTRY FORM 2027 records by normalized REG NO
+        const entryByRegMap = new Map();
+        (Array.isArray(entries) ? entries : []).forEach(ent => {
+          const ek = normKey(ent.regKey || ent.regNo);
+          if (ek && !entryByRegMap.has(ek)) entryByRegMap.set(ek, ent);
+        });
+
+        masterEditorRows = rows.map((row, idx) => {
+          const regNo = pick(row, ["REG NO", "REG_NO", "REGNO"]).replace(/\.0$/, "");
+          const rk = normKey(regNo);
+          const rkNoZero = rk.replace(/^0+/, "");
+          const entryRec = entryByRegMap.get(rk) || (rkNoZero ? entryByRegMap.get(rkNoZero) : null);
+
+          const mGroup = pick(row, ["GROUP"]).replace(/\s+/g, " ").toUpperCase();
+          const mClub = pick(row, ["CLUB", "NAME OF THE CLUB"]).replace(/\s+/g, " ");
+          const mEvents = pick(row, ["EVENTS"]);
+
+          return {
+            sn: pick(row, ["S/N", "SN", "SL"]) || String(idx + 1),
+            // Take GROUP, CLUB, EVENTS from ENTRY FORM 2027 when present
+            group: entryRec ? (entryRec.group || mGroup) : mGroup,
+            father: pick(row, ["FATHERS NAME", "FATHER'S NAME", "FATHERS_NAME"]).replace(/\s+/g, " "),
+            dob: pick(row, ["DATE OF BIRTH", "DOB", "DATE_OF_BIRTH"]),
+            eventsRaw: entryRec ? (entryRec.eventsRaw || mEvents) : mEvents,
+            regNo,
+            regKey: rk,
+            club: entryRec ? (entryRec.club || mClub) : mClub,
+            name: pick(row, ["NAME OF COMPETITORS", "NAME OF THE COMPETITORS", "NAME"]).replace(/\s+/g, " "),
+            photoUrl: pick(row, ["PHOTO", "PHOTO URL", "PHOTO_URL", "IMAGE", "IMAGE URL"]),
+            inEntryForm: Boolean(entryRec),
+            entrySl: entryRec ? (entryRec.sl || "") : "",
+            entryBib: entryRec ? (entryRec.bib || "") : ""
+          };
+        }).filter(r => r.name || r.regNo);
+
+        renderMasterEditorTable();
+        if (masterEditorRows.length > 0) {
+          setMasterStatus("Loaded " + masterEditorRows.length + " MASTER records.", false);
+        } else if (lastErr) {
+          setMasterStatus("MASTER load failed: " + lastErr, true);
+        } else {
+          setMasterStatus("0 MASTER records found in Supabase.", true);
+        }
+      } finally {
+        masterEditorLoading = false;
+      }
+    };
+
+    function getNextChronologicalSlAndBib() {
+      let maxSl = 0;
+      let maxBib = 0;
+      (Array.isArray(entries) ? entries : []).forEach(ent => {
+        const slNum = parseInt(String(ent.sl || ent.sn || "").replace(/[^0-9]/g, ""), 10);
+        if (Number.isFinite(slNum) && slNum > maxSl) maxSl = slNum;
+        const bibNum = parseInt(String(ent.bib || "").replace(/[^0-9]/g, ""), 10);
+        if (Number.isFinite(bibNum) && bibNum > maxBib) maxBib = bibNum;
+      });
+      return {
+        nextSl: String(maxSl + 1),
+        nextBib: String(maxBib > 0 ? maxBib + 1 : 101)
+      };
+    }
+
+    async function insertFullRecordIntoEntryForm(rec) {
+      const sb = getSb();
+      if (!sb) { alert("Configure Supabase in Tab 8 first."); return; }
+
+      const regNo = String(rec.regNo || "").trim();
+      const name = String(rec.name || "").trim();
+      if (!regNo || !name) {
+        alert("REG NO and NAME OF COMPETITORS are required to add to ENTRY FORM 2027.");
+        return;
+      }
+
+      const rk = normKey(regNo);
+      const rkNoZero = rk.replace(/^0+/, "");
+      const already = (Array.isArray(entries) ? entries : []).find(e => {
+        const ek = normKey(e.regKey || e.regNo);
+        return ek === rk || (rkNoZero && ek.replace(/^0+/, "") === rkNoZero);
+      });
+      if (already) {
+        alert("REG NO " + regNo + " is already in ENTRY FORM 2027 (SL " + (already.sl || "-") + ", BIB " + (already.bib || "-") + ").");
+        return;
+      }
+
+      const { nextSl, nextBib } = getNextChronologicalSlAndBib();
+      const chosenBib = String(rec.bibNo || "").trim() || nextBib;
+      const payload = {
+        "S/N": nextSl,
+        "SL NO": nextSl,
+        "BIB NO": chosenBib,
+        "REG NO": regNo,
+        "CLUB NAME": String(rec.club || "").trim(),
+        "GROUP": String(rec.group || "").trim().toUpperCase(),
+        "NAME OF THE COMPETITORS": name,
+        "FATHERS NAME": String(rec.father || "").trim(),
+        "DATE OF BIRTH": String(rec.dob || "").trim(),
+        "EVENTS": String(rec.eventsRaw || "").trim()
+      };
+
+      setMasterStatus("Adding " + name + " to ENTRY FORM 2027 (SL " + nextSl + ", BIB " + nextBib + ")...", false);
+      try {
+        // Strip any column not present in ENTRY FORM 2027 schema cache if needed
+        let insertObj = { ...payload };
+        let lastErr = null;
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const { error } = await sb.from(TABLES.ENTRY).insert([insertObj]);
+          if (!error) {
+            lastErr = null;
+            break;
+          }
+          lastErr = error;
+          const msg = String((error && (error.message || error.details)) || error);
+          const m = msg.match(/Could not find the '([^']+)' column/i);
+          if (m && m[1] && Object.prototype.hasOwnProperty.call(insertObj, m[1])) {
+            delete insertObj[m[1]];
+            continue;
+          }
+          break;
+        }
+        if (lastErr) throw lastErr;
+
+        setMasterStatus("Added to ENTRY FORM 2027 ✓ (SL " + nextSl + ", BIB " + nextBib + ")", false);
+        alert("Added to ENTRY FORM 2027!\n\nNAME: " + name + "\nREG NO: " + regNo + "\nSL NO: " + nextSl + "\nBIB NO: " + nextBib);
+        if (typeof window.loadAllData === "function") await window.loadAllData();
+        if (typeof window.loadMasterEditorList === "function") await window.loadMasterEditorList();
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        setMasterStatus("Failed to add to ENTRY FORM 2027: " + msg, true);
+        alert("Failed to add to ENTRY FORM 2027: " + msg);
+      }
+    }
+
+    window.addMasterRecordToEntryForm = async function(regKey) {
+      const rec = masterEditorRows.find(r => r.regKey === regKey);
+      if (!rec) return;
+      if (!confirm("Add this competitor to ENTRY FORM 2027 with the next chronological SL NO & BIB NO?\n\n" + (rec.name || "") + " (REG NO: " + (rec.regNo || "") + ")")) return;
+      await insertFullRecordIntoEntryForm(rec);
+    };
+
+    window.addCurrentMasterFormToEntryForm = async function() {
+      const rec = {
+        regNo: (document.getElementById("mEditRegNo")?.value || "").trim(),
+        bibNo: (document.getElementById("mEditBibNo")?.value || "").trim(),
+        group: getMasterFormGroupValue(),
+        name: (document.getElementById("mEditName")?.value || "").trim(),
+        father: (document.getElementById("mEditFather")?.value || "").trim(),
+        dob: (document.getElementById("mEditDob")?.value || "").trim(),
+        club: getMasterFormClubValue(),
+        eventsRaw: (document.getElementById("mEditEvents")?.value || "").trim()
+      };
+      await insertFullRecordIntoEntryForm(rec);
+    };
+
+    async function deleteRecordFromEntryForm(regNo, name) {
+      const sb = getSb();
+      if (!sb) { alert("Configure Supabase in Tab 8 first."); return; }
+
+      const cleanReg = String(regNo || "").trim();
+      if (!cleanReg) {
+        alert("REG NO is required to remove a record from ENTRY FORM 2027.");
+        return;
+      }
+
+      const rk = normKey(cleanReg);
+      const rkNoZero = rk.replace(/^0+/, "");
+      const existingEntry = (Array.isArray(entries) ? entries : []).find(e => {
+        const ek = normKey(e.regKey || e.regNo);
+        return ek === rk || (rkNoZero && ek.replace(/^0+/, "") === rkNoZero);
+      });
+
+      if (!existingEntry) {
+        alert("REG NO " + cleanReg + " is not currently in ENTRY FORM 2027.");
+        return;
+      }
+
+      setMasterStatus("Removing " + (name || existingEntry.name || cleanReg) + " from ENTRY FORM 2027...", false);
+      try {
+        // Delete matching row from Supabase ENTRY FORM 2027 (trying REG NO column variants)
+        const regValRaw = String(existingEntry.regNo || cleanReg).trim();
+        const regNum = /^-?\d+$/.test(regValRaw) ? Number(regValRaw) : null;
+        let deleted = false;
+        let lastErr = null;
+
+        for (const col of ["REG NO", "REG_NO", "REGNO"]) {
+          const valsToTry = regNum !== null ? [regValRaw, regNum] : [regValRaw];
+          for (const v of valsToTry) {
+            const { data, error } = await sb.from(TABLES.ENTRY).delete().eq(col, v).select();
+            if (!error && Array.isArray(data) && data.length > 0) {
+              deleted = true;
+              break;
+            }
+            if (error) {
+              const msg = String(error.message || error);
+              if (!/Could not find/i.test(msg)) lastErr = error;
+            }
+          }
+          if (deleted) break;
+        }
+
+        if (!deleted && lastErr) throw lastErr;
+
+        // If delete returned no rows due to RLS returning empty or format mismatch, still try a direct un-selected delete
+        if (!deleted) {
+          const { error: delErr } = await sb.from(TABLES.ENTRY).delete().eq("REG NO", regValRaw);
+          if (delErr) throw delErr;
+        }
+
+        setMasterStatus("Removed from ENTRY FORM 2027 ✓ (REG NO: " + regValRaw + ")", false);
+        alert("Removed from ENTRY FORM 2027!\n\nNAME: " + (name || existingEntry.name || "") + "\nREG NO: " + regValRaw + "\n(Previous SL " + (existingEntry.sl || "-") + ", BIB " + (existingEntry.bib || "-") + ")");
+        if (typeof window.loadAllData === "function") await window.loadAllData();
+        if (typeof window.loadMasterEditorList === "function") await window.loadMasterEditorList();
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        setMasterStatus("Failed to remove from ENTRY FORM 2027: " + msg, true);
+        alert("Failed to remove from ENTRY FORM 2027: " + msg);
+      }
+    }
+
+    window.removeMasterRecordFromEntryForm = async function(regKey) {
+      const rec = masterEditorRows.find(r => r.regKey === regKey);
+      if (!rec) return;
+      if (!confirm("Remove this competitor from ENTRY FORM 2027?\n\n" + (rec.name || "") + " (REG NO: " + (rec.regNo || "") + ", SL: " + (rec.entrySl || "-") + ", BIB: " + (rec.entryBib || "-") + ")\n\nNote: The competitor will remain in MASTER.")) return;
+      await deleteRecordFromEntryForm(rec.regNo, rec.name);
+    };
+
+    window.removeCurrentMasterFormFromEntryForm = async function() {
+      const regNo = (document.getElementById("mEditRegNo")?.value || "").trim();
+      const name = (document.getElementById("mEditName")?.value || "").trim();
+      if (!regNo) return alert("Enter or select a competitor (REG NO) first.");
+      if (!confirm("Remove this competitor from ENTRY FORM 2027?\n\n" + (name || regNo) + " (REG NO: " + regNo + ")\n\nNote: The competitor will remain in MASTER.")) return;
+      await deleteRecordFromEntryForm(regNo, name);
+    };
+
+    window.saveMasterRecordToSupabase = async function() {
+      const sb = getSb();
+      const cfg = getSbCfg();
+      if (!sb) return alert("Configure Supabase in Tab 8 first.");
+
+      const regNo = (document.getElementById("mEditRegNo")?.value || "").trim();
+      const name = (document.getElementById("mEditName")?.value || "").trim();
+      if (!regNo || !name) return alert("REG NO and NAME OF COMPETITORS are required.");
+
+      const rk = normKey(regNo);
+      let photoUrl = (document.getElementById("mEditPhotoUrl")?.value || "").trim();
+      const fileInput = document.getElementById("mEditPhotoFile");
+      const file = fileInput && fileInput.files && fileInput.files[0];
+
+      setMasterStatus("Saving record...", false);
+      if (file && cfg.bucket) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `${rk}.${ext}`;
+        const upRes = await sb.storage.from(cfg.bucket).upload(path, file, { upsert: true, contentType: file.type || "image/jpeg" });
+        if (upRes.error) {
+          setMasterStatus("Photo upload failed: " + upRes.error.message, true);
+          return alert("Photo upload failed: " + upRes.error.message);
+        }
+        const base = cfg.url.replace(/\/+$/, "") + "/storage/v1/object/public/" + encodeURIComponent(cfg.bucket) + "/";
+        photoUrl = base + encodeURIComponent(path) + "?v=" + Date.now();
+        document.getElementById("mEditPhotoUrl").value = photoUrl;
+        updateMasterPhotoPreview(photoUrl);
+      }
+
+      const bibNoVal = (document.getElementById("mEditBibNo")?.value || "").trim();
+      const groupVal = getMasterFormGroupValue();
+      const fatherVal = (document.getElementById("mEditFather")?.value || "").trim();
+      const dobVal = (document.getElementById("mEditDob")?.value || "").trim();
+      const eventsVal = (document.getElementById("mEditEvents")?.value || "").trim();
+      const clubVal = getMasterFormClubValue();
+
+      // Strict integer helper: never sends "" to smallint/integer/bigint columns
+      const toIntOrNull = (val) => {
+        const s = String(val ?? "").trim();
+        if (!/^-?\d+$/.test(s)) return null;
+        const n = Number(s);
+        return Number.isSafeInteger(n) ? n : null;
+      };
+
+      const targetKey = masterEditingOriginalRegKey || rk;
+      const existingRawRow = (typeof masterTableRawRows !== "undefined" && Array.isArray(masterTableRawRows))
+        ? masterTableRawRows.find(r => normKey(pick(r, ["REG NO", "REG_NO", "REGNO"])) === targetKey)
+        : null;
+      const existingMatch = masterEditorRows.find(r => r.regKey === targetKey);
+      const sampleRow = existingRawRow || (typeof masterEditorRows !== "undefined" && masterEditorRows[0]) || null;
+
+      // 1. MASTER table fields: PHOTO, REG NO, GROUP, NAME OF COMPETITORS, FATHERS NAME, DATE OF BIRTH, CLUB, EVENTS
+      const regInt = toIntOrNull(regNo);
+      const regNum = regInt !== null ? regInt : regNo;
+      const rawMasterPayload = {
+        "REG NO": regNum,
+        "GROUP": groupVal,
+        "NAME OF COMPETITORS": name,
+        "FATHERS NAME": fatherVal,
+        "DATE OF BIRTH": dobVal,
+        "CLUB": clubVal,
+        "EVENTS": eventsVal
+      };
+      // PHOTO column in MASTER intentionally left untouched/cleared
+
+      const allowedKeys = existingRawRow ? new Set(Object.keys(existingRawRow)) : null;
+      const finalMasterPayload = {};
+      Object.entries(rawMasterPayload).forEach(([k, v]) => {
+        if (allowedKeys && !allowedKeys.has(k)) return;
+        if (v === null || v === undefined || v === "" || (typeof v === "string" && /^\s*$/.test(v))) return;
+        if (sampleRow && Object.prototype.hasOwnProperty.call(sampleRow, k) && typeof sampleRow[k] === "number") {
+          const n = toIntOrNull(v);
+          if (n === null) return;
+          finalMasterPayload[k] = n;
+          return;
+        }
+        finalMasterPayload[k] = v;
+      });
+
+      const prevRow = existingRawRow || existingMatch || {};
+      const prevName = String(prevRow["NAME OF COMPETITORS"] ?? prevRow.name ?? "").trim();
+      const prevFather = String(prevRow["FATHERS NAME"] ?? prevRow.father ?? "").trim();
+      const prevDob = String(prevRow["DATE OF BIRTH"] ?? prevRow.dob ?? "").trim();
+      const prevGroup = String(prevRow["GROUP"] ?? prevRow.group ?? "").trim().toUpperCase();
+      const prevClub = String(prevRow["CLUB"] ?? prevRow["NAME OF THE CLUB"] ?? prevRow.club ?? "").trim();
+      const prevEvents = String(prevRow["EVENTS"] ?? prevRow.eventsRaw ?? "").trim();
+
+      const groupChanged = !existingMatch || (groupVal !== prevGroup);
+      const clubChanged = !existingMatch || (clubVal !== prevClub);
+      const eventsChanged = !existingMatch || (eventsVal !== prevEvents);
+      const entryFieldsChanged = groupChanged || clubChanged || eventsChanged;
+      const masterProfileChanged = !existingMatch || (
+        name !== prevName ||
+        fatherVal !== prevFather ||
+        dobVal !== prevDob ||
+        Boolean(photoUrl) ||
+        String(rk) !== String(existingMatch?.regKey || rk)
+      );
+
+      // Build partial diff for MASTER update so untouched columns are never re-sent
+      let masterUpdatePayload = {};
+      if (existingMatch && existingRawRow) {
+        Object.entries(finalMasterPayload).forEach(([k, v]) => {
+          const prev = existingRawRow[k];
+          if (String(prev ?? "").trim() !== String(v ?? "").trim()) {
+            masterUpdatePayload[k] = v;
+          }
+        });
+        masterEditorRows.sort((a, b) => {
+          const rawA = String(a?.regNo ?? a?.regKey ?? "").trim();
+          const rawB = String(b?.regNo ?? b?.regKey ?? "").trim();
+          const numA = Number(rawA.replace(/[^0-9.-]/g, ""));
+          const numB = Number(rawB.replace(/[^0-9.-]/g, ""));
+          const isNumA = rawA !== "" && Number.isFinite(numA);
+          const isNumB = rawB !== "" && Number.isFinite(numB);
+          if (isNumA && isNumB && numB !== numA) return numB - numA;
+          return rawB.localeCompare(rawA, undefined, { numeric: true, sensitivity: "base" });
+        });
+      } else {
+        masterUpdatePayload = { ...finalMasterPayload };
+      }
+
+      // Save MASTER fields ONLY (skip if only GROUP / CLUB / EVENTS were changed on an existing row)
+      const shouldWriteMaster = !existingMatch || Object.keys(masterUpdatePayload).length > 0;
+      let res = { data: [], error: null };
+      if (shouldWriteMaster) {
+        if (existingMatch) {
+          const matchReg = existingMatch.regNo || targetKey;
+          const regFilters = [matchReg];
+          const matchRegInt = toIntOrNull(matchReg);
+          if (matchRegInt !== null) regFilters.push(matchRegInt);
+          for (const rf of regFilters) {
+            const r = await sb.from(TABLES.MASTER).update(masterUpdatePayload).eq("REG NO", rf).select();
+            if (r.error) { res = r; break; }
+            if (Array.isArray(r.data) && r.data.length > 0) { res = r; break; }
+            res = r;
+          }
+        } else {
+          res = await sb.from(TABLES.MASTER).insert([finalMasterPayload]).select();
+        }
+
+        if (res && res.error && /smallint|integer|numeric|bigint/i.test(res.error.message || "")) {
+          const fallbackPayload = {};
+          Object.entries(existingMatch ? masterUpdatePayload : finalMasterPayload).forEach(([k, v]) => {
+            if (k === "S/N") return;
+            if (v === "" || v === null || v === undefined) return;
+            if (typeof v === "string" && /^\s*$/.test(v)) return;
+            fallbackPayload[k] = v;
+          });
+          if (Object.keys(fallbackPayload).length > 0) {
+            if (existingMatch) {
+              const matchReg = existingMatch.regNo || targetKey;
+              res = await sb.from(TABLES.MASTER).update(fallbackPayload).eq("REG NO", matchReg).select();
+            } else {
+              res = await sb.from(TABLES.MASTER).insert([fallbackPayload]).select();
+            }
+          } else {
+            res = { data: [], error: null };
+          }
+        }
+
+        if (res.error) {
+          setMasterStatus("Save failed: " + res.error.message, true);
+          return alert("Save failed: " + res.error.message);
+        }
+
+        if (existingMatch && Array.isArray(res.data) && res.data.length === 0) {
+          const msg = "MASTER update matched 0 rows (check RLS UPDATE policy or REG NO format in MASTER).";
+          setMasterStatus(msg, true);
+          return alert(msg);
+        }
+      }
+
+      // 2. ENTRY FORM 2027 fields ONLY: GROUP, CLUB, EVENTS
+      const syncErrors = [];
+      const regCandidates = [...new Set([existingMatch?.regNo, targetKey, regNo].map(v => String(v || "").trim()).filter(Boolean))];
+      const matchRegEq = async (tableName, updateObj) => {
+        let lastErr = null;
+        const safeObj = Object.fromEntries(
+          Object.entries(updateObj).filter(([k, v]) => v !== undefined)
+        );
+        if (Object.keys(safeObj).length === 0) return null;
+        for (const cand of regCandidates) {
+          const candList = [cand];
+          const candInt = toIntOrNull(cand);
+          if (candInt !== null) candList.push(candInt);
+          for (const cv of candList) {
+            const r = await sb.from(tableName).update(safeObj).eq("REG NO", cv).select();
+            if (r.error) {
+              lastErr = r.error.message;
+            } else if (Array.isArray(r.data) && r.data.length > 0) {
+              return null;
+            }
+          }
+        }
+        return lastErr;
+      };
+
+      const entryPayload = {};
+      if (groupChanged) entryPayload["GROUP"] = groupVal;
+      if (clubChanged) entryPayload["NAME OF THE CLUB"] = clubVal;
+      if (eventsChanged) entryPayload["EVENTS"] = eventsVal;
+
+      if (Object.keys(entryPayload).length > 0) {
+        const entryErr = await matchRegEq(TABLES.ENTRY, entryPayload);
+        if (entryErr) syncErrors.push("ENTRY FORM 2027: " + entryErr);
+      }
+
+      // 3. PHOTO_INDEX table: save updated photo link under REG NO + INDEX_PHOTO
+      if (photoUrl) {
+        const idxTable = TABLES.PHOTO_INDEX || "PHOTO_INDEX";
+        const idxCandidates = [...new Set([existingMatch?.regNo, targetKey, regNo].map(v => String(v || "").trim()).filter(Boolean))];
+        let updatedIdx = false;
+        let idxErrMsg = "";
+
+        for (const cand of idxCandidates) {
+          const candList = [cand];
+          const candInt = toIntOrNull(cand);
+          if (candInt !== null) candList.push(candInt);
+          for (const cv of candList) {
+            const upd = await sb.from(idxTable).update({ "INDEX_PHOTO": photoUrl }).eq("REG NO", cv).select();
+            if (upd.error) {
+              idxErrMsg = upd.error.message;
+            } else if (Array.isArray(upd.data) && upd.data.length > 0) {
+              updatedIdx = true;
+              break;
+            }
+          }
+          if (updatedIdx) break;
+        }
+
+        if (!updatedIdx) {
+          const ins = await sb.from(idxTable).insert([{ "REG NO": regNum, "INDEX_PHOTO": photoUrl }]).select();
+          if (ins.error) {
+            syncErrors.push("PHOTO_INDEX: " + (ins.error.message || idxErrMsg || "Insert failed"));
+          }
+        }
+      }
+
+      masterEditingOriginalRegKey = rk;
+      await window.loadMasterEditorList();
+      if (typeof loadAllData === "function") {
+        try { await loadAllData(); } catch (_) {}
+      }
+
+      if (syncErrors.length > 0) {
+        setMasterStatus("Saved with sync warning: " + syncErrors.join(" | "), true);
+      } else {
+        const parts = [];
+        if (shouldWriteMaster) parts.push("MASTER");
+        if (entryFieldsChanged) parts.push("ENTRY FORM 2027");
+        if (photoUrl) parts.push("PHOTO_INDEX");
+        const targetSummary = parts.length ? parts.join(" + ") : "No changes";
+        setMasterStatus("Saved ✓ → " + targetSummary, false);
+      }
+    };
+  })();
+</script>
+<script>
+  function onMasterPhotoFileChange(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    const wrap = document.getElementById("mEditPhotoPreviewWrap");
+    if (!file || !wrap) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      wrap.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveMasterRecordToSupabase() {
+    const regNo = (document.getElementById("mEditRegNo")?.value || "").trim();
+    const name = (document.getElementById("mEditName")?.value || "").trim();
+    const statusEl = document.getElementById("masterEditStatusMsg");
+    if (!regNo || !name) {
+      if (statusEl) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "REG NO and NAME OF COMPETITORS are required.";
+      }
+      return;
+    }
+
+    const fileInput = document.getElementById("mEditPhotoFile");
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    let photoUrl = (document.getElementById("mEditPhotoUrl")?.value || "").trim();
+
+    try {
+      if (file) {
+        if (statusEl) {
+          statusEl.style.color = "#2563eb";
+          statusEl.textContent = "Uploading & replacing photo in DSGA PHOTOS bucket...";
+        }
+        photoUrl = await uploadAndReplaceBucketPhoto(regNo, file);
+        const urlInp = document.getElementById("mEditPhotoUrl");
+        if (urlInp) urlInp.value = photoUrl;
+        if (fileInput) fileInput.value = "";
+      }
+
+      const { url, key } = getSupabaseConfigValues();
+      const groupSelect = document.getElementById("mEditGroup");
+      const groupCustom = document.getElementById("mEditGroupCustom");
+      const groupVal = (groupSelect?.value === "__NEW__" ? groupCustom?.value : groupSelect?.value || "").trim().toUpperCase();
+
+      const clubSelect = document.getElementById("mEditClub");
+      const clubCustom = document.getElementById("mEditClubCustom");
+      const clubVal = (clubSelect?.value === "__NEW__" ? clubCustom?.value : clubSelect?.value || "").trim().toUpperCase();
+
+      const rowPayload = {
+        "REG NO": regNo,
+        "GROUP": groupVal,
+        "NAME OF COMPETITORS": name.toUpperCase(),
+        "FATHERS NAME": (document.getElementById("mEditFather")?.value || "").trim().toUpperCase(),
+        "DATE OF BIRTH": (document.getElementById("mEditDob")?.value || "").trim(),
+        "CLUB": clubVal,
+        "EVENTS": (document.getElementById("mEditEvents")?.value || "").trim().toUpperCase(),
+        "PHOTO": photoUrl
+      };
+
+      const resp = await fetch(`${url}/rest/v1/${encodeURIComponent(MASTER_TAB)}?on_conflict=${encodeURIComponent("REG NO")}`, {
+        method: "POST",
+        headers: {
+          "apikey": key,
+          "Authorization": `Bearer ${key}`,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify([rowPayload])
+      });
+
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => "");
+        throw new Error(`MASTER save failed (HTTP ${resp.status}): ${errTxt || resp.statusText}`);
+      }
+
+      const rk = normalizeReg(regNo);
+      if (rk && photoUrl) {
+        masterPhotoMap[rk] = photoUrl;
+        if (typeof bumpGlobalPhotoCacheBust === "function") bumpGlobalPhotoCacheBust();
+      }
+
+      const wrap = document.getElementById("mEditPhotoPreviewWrap");
+      const urls = resolvePhotoUrlsForReg(regNo);
+      if (wrap && urls.length > 0) {
+        wrap.innerHTML = `<img src="${urls[0]}" alt="${name}">`;
+      }
+
+      if (statusEl) {
+        statusEl.style.color = "#16a34a";
+        statusEl.textContent = "✓ Saved MASTER & replaced photo in DSGA PHOTOS bucket!";
+      }
+    } catch (err) {
+      console.error(err);
+      if (statusEl) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "❌ " + (err.message || err);
+      }
+    }
+  }
 </script>
 </body>
 </html>
