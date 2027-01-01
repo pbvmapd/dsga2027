@@ -5168,7 +5168,7 @@
       lockSetBtn.textContent = settingsLocked ? "🔓 Unlock Setup" : "🔒 Lock Supabase Setup";
     }
     if (setBanner) setBanner.classList.toggle("visible", settingsLocked);
-    ["appsScriptUrlInput", "saveScriptUrlBtn"].forEach(id => {
+    ["sbUrlInput", "sbAnonKeyInput", "sbBucketInput"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.disabled = settingsLocked;
     });
@@ -5184,10 +5184,21 @@
     }
   }
 
+  function getSupabaseRestConfig() {
+    const cfg = (typeof getSupabaseConfigValues === "function")
+      ? getSupabaseConfigValues()
+      : { url: "", key: "", bucket: "DSGA PHOTOS" };
+    return {
+      url: String(cfg.url || "").trim().replace(/\/+$/, ""),
+      key: String(cfg.key || "").trim(),
+      bucket: String(cfg.bucket || "DSGA PHOTOS").trim()
+    };
+  }
+
   function scheduleOrderSheetSync() {
-    const scriptUrl = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl() : "";
-    if (!scriptUrl) {
-      setOrderSheetStatus("Sheet: Set Supabase Config", "badge-amber");
+    const { url, key } = getSupabaseRestConfig();
+    if (!url || !key) {
+      setOrderSheetStatus("DB: Set Supabase Config", "badge-amber");
       return;
     }
     setOrderSheetStatus("DB: Saving...", "badge-amber");
@@ -5206,54 +5217,65 @@
   }
 
   async function saveOrderToSheet(isSilent = false) {
-    const scriptUrl = (typeof getAppsScriptUrl === "function") ? getAppsScriptUrl() : "";
-    if (!scriptUrl) {
-      if (!isSilent) alert("Please set your Google Supabase Supabase Config in Tab 8 (Supabase DB Setup) first.");
+    const { url, key } = getSupabaseRestConfig();
+    if (!url || !key) {
+      if (!isSilent) alert("Please fill Supabase Project URL and Publishable/Anon Key in Tab 8 (Supabase DB Setup) first.");
       setOrderSheetStatus("DB: Not Configured", "badge-amber");
       return;
     }
     enforceFixedSerials();
-    const payload = {
-      action: "saveOrderOfEvents",
-      sheetName: ORDER_TAB,
-      rows: eventOrder.map((r, idx) => ({
-        sl: String(r.sl || (idx + 1)),
-        day: String(r.day || "DAY-1"),
-        type: String(r.type || "TRACK"),
-        time: String(r.time || ""),
-        group: String(r.group || "").trim().toUpperCase(),
-        event: String(r.event || "").trim().toUpperCase(),
-        round: String(r.round || "FINAL"),
-        triathlonNote: String(r.triathlonNote || ""),
-        manualBibs: String(r.manualBibs || "")
-      }))
+    const tableEndpoint = `${url}/rest/v1/${encodeURIComponent(ORDER_TAB)}`;
+    const headers = {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "Prefer": "return=minimal"
     };
+
+    const payloadRows = eventOrder.map((r, idx) => {
+      const roundVal = String(r.round || "FINAL").trim().toUpperCase();
+      return {
+        "SL": String(r.sl || (idx + 1)),
+        "DAY": String(r.day || "DAY-1"),
+        "TYPE": String(r.type || "TRACK"),
+        "TIME": String(r.time || ""),
+        "GROUP": String(r.group || "").trim().toUpperCase(),
+        "EVENT": String(r.event || "").trim().toUpperCase(),
+        "H/F": roundVal,
+        "TRIATHLON NOTE": String(r.triathlonNote || ""),
+        "MANUAL BIBS": String(r.manualBibs || ""),
+        "ROUND": roundVal,
+        "SORT_ORDER": idx + 1
+      };
+    });
 
     try {
       setOrderSheetStatus("DB: Saving...", "badge-amber");
-      const resp = await fetch(scriptUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+      const delResp = await fetch(`${tableEndpoint}?SORT_ORDER=gte.0`, {
+        method: "DELETE",
+        headers
       });
-      const text = await resp.text();
-      let ok = resp.ok;
-      try {
-        const json = JSON.parse(text);
-        if (json && json.status === "ok") ok = true;
-        else if (json && json.status === "error") ok = false;
-      } catch (e) {}
-      if (ok) {
-        setOrderSheetStatus("DB: Saved ✓", "badge-green");
-        if (!isSilent) alert("Order of Events (including times & boxes) saved permanently to Supabase tab: " + ORDER_TAB);
-      } else {
-        setOrderSheetStatus("DB: Save Error", "badge-amber");
-        if (!isSilent) alert("Failed to save Order of Events to Supabase: " + text);
+      if (!delResp.ok) {
+        const errTxt = await delResp.text().catch(() => "");
+        throw new Error(`DELETE failed (${delResp.status}): ${errTxt}`);
       }
+
+      const insResp = await fetch(tableEndpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payloadRows)
+      });
+      if (!insResp.ok) {
+        const errTxt = await insResp.text().catch(() => "");
+        throw new Error(`INSERT failed (${insResp.status}): ${errTxt}`);
+      }
+
+      setOrderSheetStatus("DB: Saved ✓", "badge-green");
+      if (!isSilent) alert(`Order of Events (${payloadRows.length} rows) saved to Supabase table: ${ORDER_TAB}`);
     } catch (err) {
       console.error("saveOrderToSheet error:", err);
-      setOrderSheetStatus("DB: Error", "badge-amber");
-      if (!isSilent) alert("Network error while saving Order of Events to Supabase.");
+      setOrderSheetStatus("DB: Save Error", "badge-amber");
+      if (!isSilent) alert("Failed to save Order of Events to Supabase: " + err.message);
     }
   }
 
