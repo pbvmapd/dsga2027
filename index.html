@@ -9642,8 +9642,8 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     function getSbConfig() {
       return {
-        url: (localStorage.getItem(SB_KEYS.URL) || "").trim(),
-        key: (localStorage.getItem(SB_KEYS.KEY) || "").trim(),
+        url: (localStorage.getItem(SB_KEYS.URL) || "https://uuixbnlfantytutwhete.supabase.co").trim().replace(/\/+$/, ""),
+        key: (localStorage.getItem(SB_KEYS.KEY) || "sb_publishable_RF359Cfcdi17eeUkt6YO-Q_gKbx_pRV").trim(),
         bucket: (localStorage.getItem(SB_KEYS.BUCKET) || "DSGA PHOTOS").trim()
       };
     }
@@ -9729,10 +9729,10 @@ if (pill) {
       try {
         if (typeof loadOrInitOrder === "function") loadOrInitOrder();
 
-        await refreshSupabasePhotoIndex();
+        try { await refreshSupabasePhotoIndex(); } catch (_) {}
         const [eRes, rRes] = await Promise.all([
-          client.from("ENTRY FORM 2027").select("*"),
-          client.from("RESULT 2027").select("*")
+          client.from("ENTRY FORM 2027").select("*").range(0, 4999),
+          client.from("RESULT 2027").select("*").range(0, 4999)
         ]);
 
         if (eRes.error) throw new Error("ENTRY FORM 2027: " + eRes.error.message);
@@ -9832,7 +9832,7 @@ if (pill) {
       } catch (err) {
         console.error(err);
         if (pill) {
-          pill.textContent = "Supabase Sync Error";
+          pill.textContent = "Sync Error: " + (err && err.message ? err.message : "Check RLS");
           pill.className = "sync-pill warn";
         }
       }
