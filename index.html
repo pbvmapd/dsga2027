@@ -5280,37 +5280,50 @@
   }
 
   async function restoreOrderFromSheet(askConfirm = true) {
-    if (askConfirm && !confirm("Restore Order of Events, Times & Triathlon Boxes from the Supabase tab '" + ORDER_TAB + "'?\nThis will replace your current local view.")) {
+    if (askConfirm && !confirm("Restore Order of Events, Times & Triathlon Boxes from Supabase table '" + ORDER_TAB + "'?\nThis will replace your current local view.")) {
       return;
     }
     setOrderSheetStatus("DB: Restoring...", "badge-amber");
+    const { url, key } = getSupabaseRestConfig();
+    if (!url || !key) {
+      setOrderSheetStatus("DB: Not Configured", "badge-amber");
+      if (askConfirm) alert("Please fill Supabase Project URL and Publishable/Anon Key in Tab 8 (Supabase DB Setup) first.");
+      return false;
+    }
     try {
-      const resOrder = await fetchSheetQuery(SHEET_ID, ORDER_TAB, "SELECT A,B,C,D,E,F,G,H,I");
-      if (!resOrder || !resOrder.table || !resOrder.table.rows || resOrder.table.rows.length === 0) {
+      const endpoint = `${url}/rest/v1/${encodeURIComponent(ORDER_TAB)}?select=*&order=SORT_ORDER.asc.nullslast`;
+      const resp = await fetch(endpoint, {
+        headers: {
+          "apikey": key,
+          "Authorization": `Bearer ${key}`
+        }
+      });
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => "");
+        throw new Error(`HTTP ${resp.status}: ${errTxt}`);
+      }
+      const rows = await resp.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
         setOrderSheetStatus("DB: Empty", "badge-amber");
-        if (askConfirm) alert("No saved rows found in the '" + ORDER_TAB + "' worksheet yet.");
+        if (askConfirm) alert("No saved rows found in Supabase table '" + ORDER_TAB + "' yet.");
         return false;
       }
 
       const restored = [];
-      resOrder.table.rows.forEach((row, idx) => {
-        const c = row.c || [];
-        const sl = getCellText(c[0]).trim();
-        const day = getCellText(c[1]).trim().toUpperCase();
-        const type = getCellText(c[2]).trim().toUpperCase();
-        const time = getCellText(c[3]).trim();
-        const group = getCellText(c[4]).trim().toUpperCase();
-        const event = normalizeEventName(getCellText(c[5]));
-        const round = getCellText(c[6]).trim().toUpperCase() || "FINAL";
-        const triathlonNote = getCellText(c[7]).trim();
-        const manualBibs = getCellText(c[8]).trim();
+      rows.forEach((r, idx) => {
+        const sl = String(r["SL"] ?? r["sl"] ?? (idx + 1)).trim();
+        const day = String(r["DAY"] ?? r["day"] ?? "DAY-1").trim().toUpperCase();
+        const event = normalizeEventName(r["EVENT"] ?? r["event"] ?? "");
+        const type = String(r["TYPE"] ?? r["type"] ?? (isFieldEvent(event) ? "FIELD" : "TRACK")).trim().toUpperCase();
+        const time = String(r["TIME"] ?? r["time"] ?? "").trim();
+        const group = String(r["GROUP"] ?? r["group"] ?? "").trim().toUpperCase();
+        const round = String(r["ROUND"] ?? r["round"] ?? r["H/F"] ?? "FINAL").trim().toUpperCase() || "FINAL";
+        const triathlonNote = String(r["TRIATHLON NOTE"] ?? r["triathlon_note"] ?? "").trim();
+        const manualBibs = String(r["MANUAL BIBS"] ?? r["manual_bibs"] ?? "").trim();
 
-        // Skip header row
-        if (sl.toUpperCase() === "SL" || day === "DAY" || group === "GROUP") return;
         if (!group && !event) return;
-
         restored.push({
-          sl: sl || String(restored.length + 1),
+          sl,
           day: day || "DAY-1",
           type: type || (isFieldEvent(event) ? "FIELD" : "TRACK"),
           time,
@@ -5324,7 +5337,7 @@
 
       if (restored.length === 0) {
         setOrderSheetStatus("DB: Empty", "badge-amber");
-        if (askConfirm) alert("The '" + ORDER_TAB + "' worksheet has no valid event rows yet.");
+        if (askConfirm) alert("Supabase table '" + ORDER_TAB + "' has no valid event rows yet.");
         return false;
       }
 
@@ -5334,17 +5347,17 @@
         localStorage.setItem(STORAGE_KEYS.EVENT_ORDER, JSON.stringify(eventOrder));
       } catch (e) {}
       refreshOrderFilterOptions();
-      refreshEventSlDatalist();
+      if (typeof refreshEventSlDatalist === "function") refreshEventSlDatalist();
       renderOrderTable();
       if (typeof populateGsEventDropdowns === "function") populateGsEventDropdowns();
       if (typeof renderClubDataTable === "function") renderClubDataTable();
       setOrderSheetStatus("DB: Restored (" + eventOrder.length + ")", "badge-green");
-      if (askConfirm) alert("Successfully restored " + eventOrder.length + " event rows from '" + ORDER_TAB + "' worksheet!");
+      if (askConfirm) alert("Successfully restored " + eventOrder.length + " event rows from Supabase table '" + ORDER_TAB + "'!");
       return true;
     } catch (err) {
       console.error("restoreOrderFromSheet error:", err);
       setOrderSheetStatus("DB: Restore Error", "badge-amber");
-      if (askConfirm) alert("Could not read '" + ORDER_TAB + "' worksheet. Make sure the tab exists and is shared.");
+      if (askConfirm) alert("Could not read Supabase table '" + ORDER_TAB + "': " + err.message);
       return false;
     }
   }
