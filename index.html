@@ -6845,6 +6845,8 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       });
     });
   <\/script>
+
+
 </body>
 </html>`;
 
@@ -11499,6 +11501,283 @@ if (pill) {
       }
     }
   }
+</script>
+
+<script>
+(function() {
+  if (typeof window.saveSupabaseConfig !== "function") {
+    window.saveSupabaseConfig = function() {
+      const url = (document.getElementById("sbUrlInput")?.value || "").trim().replace(/\/+$/, "");
+      const key = (document.getElementById("sbAnonKeyInput")?.value || "").trim();
+      const bucket = (document.getElementById("sbBucketInput")?.value || "DSGA PHOTOS").trim() || "DSGA PHOTOS";
+      try {
+        localStorage.setItem("dsga_2027_supabase_cfg_v1", JSON.stringify({ url, key, bucket }));
+        localStorage.setItem("dsga_sb_url_v1", url);
+        localStorage.setItem("dsga_sb_key_v1", key);
+        localStorage.setItem("dsga_sb_bucket_v1", bucket);
+      } catch (_) {}
+      const pill = document.getElementById("globalSyncPill");
+      if (pill) {
+        pill.textContent = "Supabase Config Saved";
+        pill.className = "sync-pill ok";
+      }
+      alert("Supabase configuration saved.");
+    };
+  }
+
+  if (typeof window.testSupabaseConnection !== "function") {
+    window.testSupabaseConnection = async function() {
+      const cfg = (typeof getSupabaseConfigValues === "function") ? getSupabaseConfigValues() : {
+        url: (document.getElementById("sbUrlInput")?.value || "").trim(),
+        key: (document.getElementById("sbAnonKeyInput")?.value || "").trim(),
+        bucket: (document.getElementById("sbBucketInput")?.value || "DSGA PHOTOS").trim()
+      };
+      const pill = document.getElementById("globalSyncPill");
+      try {
+        const resp = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent("ENTRY FORM 2027")}?select=*&limit=1`, {
+          headers: {
+            "apikey": cfg.key,
+            "Authorization": `Bearer ${cfg.key}`
+          }
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        if (pill) {
+          pill.textContent = "Supabase Connected ✓";
+          pill.className = "sync-pill ok";
+        }
+        alert("Supabase connection successful (HTTP " + resp.status + ").");
+      } catch (err) {
+        if (pill) {
+          pill.textContent = "Supabase Error";
+          pill.className = "sync-pill warn";
+        }
+        alert("Supabase test failed: " + (err.message || err));
+      }
+    };
+  }
+
+  function populateMasterInputsFromObj(item) {
+    const setVal = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.value = v || "";
+    };
+    setVal("mEditRegNo", item.regNo || item["REG NO"] || "");
+    setVal("mEditBibNo", item.bib || item["BIB NO"] || "");
+    const grp = String(item.group || item["GROUP"] || "").trim().toUpperCase();
+    const grpSel = document.getElementById("mEditGroup");
+    const grpCustom = document.getElementById("mEditGroupCustom");
+    if (grpSel) {
+      const opts = Array.from(grpSel.options).map(o => o.value);
+      if (opts.includes(grp)) {
+        grpSel.value = grp;
+        if (grpCustom) { grpCustom.style.display = "none"; grpCustom.value = ""; }
+      } else if (grp) {
+        grpSel.value = "__NEW__";
+        if (grpCustom) { grpCustom.style.display = "block"; grpCustom.value = grp; }
+      } else {
+        grpSel.value = "";
+        if (grpCustom) { grpCustom.style.display = "none"; grpCustom.value = ""; }
+      }
+    }
+    setVal("mEditName", item.name || item["NAME OF COMPETITORS"] || "");
+    setVal("mEditFather", item.father || item["FATHERS NAME"] || "");
+    setVal("mEditDob", item.dob || item["DATE OF BIRTH"] || "");
+    const club = String(item.club || item["CLUB"] || item["NAME OF THE CLUB"] || "").trim();
+    const clubSel = document.getElementById("mEditClub");
+    const clubCustom = document.getElementById("mEditClubCustom");
+    if (clubSel) {
+      const opts = Array.from(clubSel.options).map(o => o.value);
+      if (opts.includes(club)) {
+        clubSel.value = club;
+        if (clubCustom) { clubCustom.style.display = "none"; clubCustom.value = ""; }
+      } else if (club) {
+        clubSel.value = "__NEW__";
+        if (clubCustom) { clubCustom.style.display = "block"; clubCustom.value = club; }
+      } else {
+        clubSel.value = "";
+        if (clubCustom) { clubCustom.style.display = "none"; clubCustom.value = ""; }
+      }
+    }
+    setVal("mEditEvents", item.eventsRaw || (Array.isArray(item.events) ? item.events.join(", ") : (item["EVENTS"] || "")));
+    const photoUrl = item.photo || item["PHOTO"] || "";
+    setVal("mEditPhotoUrl", photoUrl);
+    const wrap = document.getElementById("mEditPhotoPreviewWrap");
+    if (wrap) {
+      const regKey = normalizeReg(item.regNo || item["REG NO"] || "");
+      const urls = (typeof resolvePhotoUrlsForReg === "function" && regKey) ? resolvePhotoUrlsForReg(regKey) : [];
+      const srcUrl = urls[0] || photoUrl;
+      wrap.innerHTML = srcUrl
+        ? `<img src="${srcUrl}" alt="${item.name || ""}" loading="lazy" decoding="async">`
+        : `<span class="all-list-photo-empty">No Photo</span>`;
+    }
+  }
+
+  window.masterRecordsCache = window.masterRecordsCache || [];
+
+  window.loadMasterEditorList = async function() {
+    const cfg = (typeof getSupabaseConfigValues === "function") ? getSupabaseConfigValues() : null;
+    const clubSel = document.getElementById("mEditClub");
+    const clubs = [...new Set((entries || []).map(e => String(e.club || "").trim()).filter(Boolean))].sort();
+    if (clubSel) {
+      const prev = clubSel.value;
+      clubSel.innerHTML = '<option value="">-- Select Club --</option>' +
+        clubs.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("") +
+        '<option value="__NEW__">+ Add New Club...</option>';
+      if (clubs.includes(prev)) clubSel.value = prev;
+    }
+
+    const grpFilter = document.getElementById("masterGroupFilter");
+    if (grpFilter) {
+      const prevG = grpFilter.value || "ALL";
+      const groups = (typeof getAvailableGroupsList === "function") ? getAvailableGroupsList() : [];
+      grpFilter.innerHTML = '<option value="ALL">All Groups</option>' +
+        groups.map(g => `<option value="${g}">${g}</option>`).join("");
+      grpFilter.value = prevG;
+    }
+
+    let rows = [];
+    if (cfg && cfg.url && cfg.key) {
+      try {
+        const resp = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(MASTER_TAB)}?select=*&limit=2000`, {
+          headers: { "apikey": cfg.key, "Authorization": `Bearer ${cfg.key}` }
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data) && data.length > 0) {
+            rows = data.map(r => ({
+              regNo: String(r["REG NO"] || r.reg_no || r.regNo || "").trim(),
+              group: String(r["GROUP"] || r.group || "").trim().toUpperCase(),
+              name: String(r["NAME OF COMPETITORS"] || r.name || "").trim(),
+              father: String(r["FATHERS NAME"] || r.father || "").trim(),
+              dob: String(r["DATE OF BIRTH"] || r.dob || "").trim(),
+              club: String(r["CLUB"] || r["NAME OF THE CLUB"] || r.club || "").trim(),
+              eventsRaw: String(r["EVENTS"] || r.events || "").trim(),
+              photo: String(r["PHOTO"] || r.photo || "").trim()
+            }));
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (rows.length === 0 && Array.isArray(entries) && entries.length > 0) {
+      rows = entries.map(e => ({
+        regNo: e.regNo || "",
+        bib: e.bib || "",
+        group: e.group || "",
+        name: e.name || "",
+        father: e.father || "",
+        dob: e.dob || "",
+        club: e.club || "",
+        eventsRaw: e.eventsRaw || (e.events || []).join(", "),
+        photo: ""
+      }));
+    }
+
+    const bibByReg = new Map();
+    (entries || []).forEach(e => {
+      const rk = normalizeReg(e.regNo);
+      if (rk && e.bib) bibByReg.set(rk, e.bib);
+    });
+    rows.forEach(r => {
+      const rk = normalizeReg(r.regNo);
+      if (!r.bib && rk && bibByReg.has(rk)) r.bib = bibByReg.get(rk);
+    });
+
+    window.masterRecordsCache = rows;
+    const badge = document.getElementById("masterEditCountBadge");
+    if (badge) badge.textContent = rows.length + " Records";
+    window.renderMasterEditorTable();
+  };
+
+  window.renderMasterEditorTable = function() {
+    const tbody = document.getElementById("masterEditorTableBody");
+    if (!tbody) return;
+    const q = (document.getElementById("masterSearchInput")?.value || "").trim().toLowerCase();
+    const gf = document.getElementById("masterGroupFilter")?.value || "ALL";
+    const list = (window.masterRecordsCache || []).filter(r => {
+      if (gf !== "ALL" && String(r.group || "").toUpperCase() !== gf) return false;
+      if (!q) return true;
+      return `${r.regNo} ${r.bib || ""} ${r.group} ${r.name} ${r.father} ${r.club} ${r.eventsRaw}`.toLowerCase().includes(q);
+    });
+
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">No matching MASTER records.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.slice(0, 250).map((r, i) => {
+      const rk = normalizeReg(r.regNo);
+      const urls = (typeof resolvePhotoUrlsForReg === "function" && rk) ? resolvePhotoUrlsForReg(rk) : [];
+      const photoHtml = urls.length
+        ? `<div class="all-list-photo-wrap"><img src="${urls[0]}" alt="${(r.name || "").replace(/"/g, "&quot;")}" loading="lazy" decoding="async"></div>`
+        : `<div class="all-list-photo-wrap"><span class="all-list-photo-empty">No Photo</span></div>`;
+      return `
+        <tr>
+          <td>${photoHtml}</td>
+          <td><strong>${r.regNo || ""}</strong></td>
+          <td><span class="bib-chip">${r.bib || "—"}</span></td>
+          <td>${r.group || ""}</td>
+          <td><strong>${r.name || ""}</strong></td>
+          <td>${r.father || ""}</td>
+          <td>${r.dob || ""}</td>
+          <td>${r.club || ""}</td>
+          <td>${r.eventsRaw || ""}</td>
+          <td><button type="button" class="btn btn-primary btn-sm" onclick="selectMasterRecordForEdit(${i})">Edit</button></td>
+        </tr>
+      `;
+    }).join("");
+  };
+
+  window.selectMasterRecordForEdit = function(idx) {
+    const q = (document.getElementById("masterSearchInput")?.value || "").trim().toLowerCase();
+    const gf = document.getElementById("masterGroupFilter")?.value || "ALL";
+    const list = (window.masterRecordsCache || []).filter(r => {
+      if (gf !== "ALL" && String(r.group || "").toUpperCase() !== gf) return false;
+      if (!q) return true;
+      return `${r.regNo} ${r.bib || ""} ${r.group} ${r.name} ${r.father} ${r.club} ${r.eventsRaw}`.toLowerCase().includes(q);
+    });
+    if (list[idx]) {
+      populateMasterInputsFromObj(list[idx]);
+      document.getElementById("mEditRegNo")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
+  window.clearMasterEditorForm = function() {
+    populateMasterInputsFromObj({});
+    const f = document.getElementById("mEditPhotoFile");
+    if (f) f.value = "";
+    const msg = document.getElementById("masterEditStatusMsg");
+    if (msg) msg.textContent = "";
+  };
+
+  window.resetMasterEditorFilters = function() {
+    const s = document.getElementById("masterSearchInput");
+    const g = document.getElementById("masterGroupFilter");
+    if (s) s.value = "";
+    if (g) g.value = "ALL";
+    window.renderMasterEditorTable();
+  };
+
+  window.onMasterGroupSelectChange = function(sel) {
+    const custom = document.getElementById("mEditGroupCustom");
+    if (custom) custom.style.display = (sel && sel.value === "__NEW__") ? "block" : "none";
+  };
+
+  window.onMasterClubSelectChange = function(sel) {
+    const custom = document.getElementById("mEditClubCustom");
+    if (custom) custom.style.display = (sel && sel.value === "__NEW__") ? "block" : "none";
+  };
+
+  window.addCurrentMasterFormToEntryForm = function() {
+    const msg = document.getElementById("masterEditStatusMsg");
+    if (msg) { msg.style.color = "#d97706"; msg.textContent = "Use Supabase Table Editor or API to insert into ENTRY FORM 2027."; }
+  };
+
+  window.removeCurrentMasterFormFromEntryForm = function() {
+    const msg = document.getElementById("masterEditStatusMsg");
+    if (msg) { msg.style.color = "#d97706"; msg.textContent = "Use Supabase Table Editor or API to delete from ENTRY FORM 2027."; }
+  };
+})();
 </script>
 </body>
 </html>
