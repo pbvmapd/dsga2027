@@ -7304,7 +7304,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     const photoUrls = typeof resolvePhotoUrlsForReg === "function" ? resolvePhotoUrlsForReg(ath.regKey) : [];
     const photoHtml = photoUrls.length > 0
-      ? `<div class="auto-preview-photo"><img src="${photoUrls[0]}" alt="${ath.name}" data-fallbacks="${encodeURIComponent(JSON.stringify(photoUrls.slice(1)))}" onerror="(function(img){var fb=[];try{fb=JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks')||'[]'));}catch(e){}if(fb.length>0){var next=fb.shift();img.setAttribute('data-fallbacks',encodeURIComponent(JSON.stringify(fb)));img.src=next;}else{img.parentElement.innerHTML='No Photo';}})(this)"></div>`
+      ? `<div class="auto-preview-photo"><img src="${photoUrls[0]}" alt="${ath.name}" data-fallbacks="${encodeURIComponent(JSON.stringify(photoUrls.slice(1)))}" onerror="(function(img){var fb=[];try{fb=JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks')||'[]'));}catch(e){}if(fb.length loading="lazy" decoding="async">0){var next=fb.shift();img.setAttribute('data-fallbacks',encodeURIComponent(JSON.stringify(fb)));img.src=next;}else{img.parentElement.innerHTML='No Photo';}})(this)"></div>`
       : `<div class="auto-preview-photo">No Photo</div>`;
 
     previewEl.innerHTML = `
@@ -8372,7 +8372,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
       const photoUrls = resolvePhotoUrlsForReg(rec.regKey);
       const photoHtml = photoUrls.length > 0
-        ? `<div class="photo-box"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" data-reg="${rec.regNo}" referrerpolicy="no-referrer" alt="Photo ${rec.regNo}" onerror="handleCertPhotoError(this)"></div>`
+        ? `<div class="photo-box"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" data-reg="${rec.regNo}" referrerpolicy="no-referrer" alt="Photo ${rec.regNo}" onerror="handleCertPhotoError(this)" loading="lazy" decoding="async"></div>`
         : `<div class="photo-box"><div class="photo-placeholder">No Photo<br>Reg: ${rec.regNo}</div></div>`;
 
       return `
@@ -8415,7 +8415,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
               <span class="italic">Date of Issue:</span> &nbsp;&nbsp;&nbsp;<span class="bold">${issueDate}</span>
             </div>
             <div class="qr-box">
-              <img src="${qrUrl}" alt="Verification QR">
+              <img src="${qrUrl}" alt="Verification QR" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -8625,7 +8625,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         const photoUrls = showPhoto ? resolvePhotoUrlsForReg(ent.regKey) : [];
         const photoBlock = showPhoto
           ? (photoUrls.length > 0
-              ? `<div class="bib-slip-photo"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo" onerror="handleBibPhotoError(this)"></div>`
+              ? `<div class="bib-slip-photo"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo" onerror="handleBibPhotoError(this)" loading="lazy" decoding="async"></div>`
               : `<div class="bib-slip-photo"><div class="bib-slip-photo-empty">No<br>Photo</div></div>`)
           : "";
 
@@ -8749,7 +8749,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       const eventsDisplay = ent.events.length > 0 ? ent.events.join(", ") : (ent.eventsRaw || "—");
       const photoUrls = resolvePhotoUrlsForReg(ent.regKey);
       const photoHtml = photoUrls.length > 0
-        ? `<div class="all-list-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo ${ent.regNo}" onerror="handleAllListPhotoError(this)"></div>`
+        ? `<div class="all-list-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo ${ent.regNo}" onerror="handleAllListPhotoError(this)" loading="lazy" decoding="async"></div>`
         : `<div class="all-list-photo-wrap"><div class="all-list-photo-empty">No<br>Photo</div></div>`;
 
       return `
@@ -9021,7 +9021,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     if (!ath) return "";
     const photoUrls = resolvePhotoUrlsForReg(ath.regKey);
     if (photoUrls.length > 0) {
-      return `<div class="gs-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="" onerror="handleGsPhotoError(this)"></div>`;
+      return `<div class="gs-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="" onerror="handleGsPhotoError(this)" loading="lazy" decoding="async"></div>`;
     }
     return `<div class="gs-photo-wrap"><div class="gs-photo-empty">No<br>Photo</div></div>`;
   }
@@ -9950,7 +9950,7 @@ if (pill) {
       return [...new Set(urls)];
     };
 
-    // Helper for <img> tags to cycle candidate URLs if a file extension doesn't exist
+    // Helper for <img loading="lazy" decoding="async"> tags to cycle candidate URLs if a file extension doesn't exist
     window.dsgaPhotoOnError = function(imgEl) {
       if (!imgEl) return;
       try {
@@ -9974,80 +9974,90 @@ if (pill) {
 
     // Cache bucket file listing once per sync so exact filenames (even with spaces/prefixes) match
     window.supabasePhotoFileMap = {};
-    async function refreshSupabasePhotoIndex() {
+    window.supabasePhotoIndexPromise = null;
+    window.supabasePhotoIndexLoadedAt = 0;
+
+    async function refreshSupabasePhotoIndex(force = false) {
+      if (window.supabasePhotoIndexPromise) return window.supabasePhotoIndexPromise;
+      if (!force && Object.keys(window.supabasePhotoFileMap || {}).length > 0 && (Date.now() - window.supabasePhotoIndexLoadedAt) < 15000) {
+        return;
+      }
       const cfg = (typeof getSbCfg === "function") ? getSbCfg() : {};
       const sbClient = (typeof getSb === "function" && getSb()) ? getSb() : (typeof getSbClient === "function" ? getSbClient() : null);
       const bucket = (cfg && cfg.bucket) || (localStorage.getItem("dsga_sb_bucket") || "DSGA PHOTOS").trim();
       const baseUrl = (cfg && cfg.url) || (localStorage.getItem("dsga_sb_url") || "").trim();
       if (!sbClient || !sbClient.storage || !bucket || !baseUrl) return;
-      try {
-        window.supabasePhotoFileMap = {};
-        if (typeof masterPhotoMap === "object" && masterPhotoMap) {
-          Object.keys(masterPhotoMap).forEach(k => delete masterPhotoMap[k]);
-        }
-        const map = {};
-        const base = baseUrl.replace(/\/+$/, "") + "/storage/v1/object/public/" + bucket.split("/").map(encodeURIComponent).join("/") + "/";
-        const foldersToScan = [""];
-        const scannedFolders = new Set();
-        const indexItem = (prefix, item) => {
-          if (!item || !item.name) return;
-          const fullPath = prefix ? (prefix + "/" + item.name) : item.name;
-          if (!item.metadata && !item.id && !item.name.includes(".")) {
-            if (!scannedFolders.has(fullPath) && foldersToScan.length < 25) {
-              foldersToScan.push(fullPath);
+
+      window.supabasePhotoIndexPromise = (async () => {
+        try {
+          const map = {};
+          const base = baseUrl.replace(/\/+$/, "") + "/storage/v1/object/public/" + bucket.split("/").map(encodeURIComponent).join("/") + "/";
+          const foldersToScan = [""];
+          const scannedFolders = new Set();
+          const indexItem = (prefix, item) => {
+            if (!item || !item.name) return;
+            const fullPath = prefix ? (prefix + "/" + item.name) : item.name;
+            if (!item.metadata && !item.id && !item.name.includes(".")) {
+              if (!scannedFolders.has(fullPath) && foldersToScan.length < 25) {
+                foldersToScan.push(fullPath);
+              }
+              return;
             }
-            return;
+            const stem = item.name.replace(/\.[^.]+$/, "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+            if (stem) {
+              const fileVer = item.updated_at || item.created_at || "1";
+              const fullUrl = base + fullPath.split("/").map(encodeURIComponent).join("/") +
+                "?v=" + encodeURIComponent(String(fileVer));
+              if (!map[stem]) map[stem] = fullUrl;
+              const stemNoZero = stem.replace(/^0+/, "");
+              if (stemNoZero && !map[stemNoZero]) map[stemNoZero] = fullUrl;
+            }
+          };
+          while (foldersToScan.length > 0) {
+            const prefix = foldersToScan.shift();
+            if (scannedFolders.has(prefix)) continue;
+            scannedFolders.add(prefix);
+            let offset = 0;
+            const limit = 1000;
+            while (true) {
+              const { data, error } = await sbClient.storage.from(bucket).list(prefix, { limit, offset });
+              if (error || !Array.isArray(data) || data.length === 0) break;
+              data.forEach(item => indexItem(prefix, item));
+              if (data.length < limit) break;
+              offset += limit;
+              if (offset >= 10000) break;
+            }
           }
-          const stem = item.name.replace(/\.[^.]+$/, "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
-          if (stem) {
-            const fileVer = item.updated_at || item.created_at ||
-              (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(stem) : "") ||
-              (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
-            const nonce = (typeof realtimePhotoSyncNonce !== "undefined" ? realtimePhotoSyncNonce : String(Date.now()));
-            const fullUrl = base + fullPath.split("/").map(encodeURIComponent).join("/") +
-              "?v=" + encodeURIComponent(String(fileVer)) + "&r=" + encodeURIComponent(nonce);
-            if (!map[stem]) map[stem] = fullUrl;
-            const stemNoZero = stem.replace(/^0+/, "");
-            if (stemNoZero && !map[stemNoZero]) map[stemNoZero] = fullUrl;
+          if (Object.keys(map).length > 0) {
+            window.supabasePhotoFileMap = map;
+            window.supabasePhotoIndexLoadedAt = Date.now();
           }
-        };
-        while (foldersToScan.length > 0) {
-          const prefix = foldersToScan.shift();
-          if (scannedFolders.has(prefix)) continue;
-          scannedFolders.add(prefix);
-          let offset = 0;
-          const limit = 1000;
-          while (true) {
-            const { data, error } = await sbClient.storage.from(bucket).list(prefix, { limit, offset });
-            if (error || !Array.isArray(data) || data.length === 0) break;
-            data.forEach(item => indexItem(prefix, item));
-            if (data.length < limit) break;
-            offset += limit;
-            if (offset >= 10000) break;
-          }
-        }
-        if (Object.keys(map).length > 0) {
-          window.supabasePhotoFileMap = map;
-        }
-      } catch (_) {}
+        } catch (_) {}
+      })();
+      try {
+        await window.supabasePhotoIndexPromise;
+      } finally {
+        window.supabasePhotoIndexPromise = null;
+      }
     }
 
     const prevResolve = window.resolvePhotoUrlsForReg;
     window.resolvePhotoUrlsForReg = function(regKey) {
       const rk = String(regKey || "").trim().replace(/\.0$/, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const ver = (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(rk) : "") ||
-                  (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
+      const rkNoZero = rk.replace(/^0+/, "");
+      const urls = [];
+      if (rk && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rk]) {
+        urls.push(window.supabasePhotoFileMap[rk]);
+      } else if (rkNoZero && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rkNoZero]) {
+        urls.push(window.supabasePhotoFileMap[rkNoZero]);
+      }
+      const ver = (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(rk) : "") || "1";
       const bust = (u) => {
         if (!u || !/^https?:\/\//i.test(u)) return u;
         const clean = u.replace(/([?&])(v|t|r)=[^&]*/g, "").replace(/[?&]+$/, "");
         const sep = clean.includes("?") ? "&" : "?";
-        const nonce = (typeof realtimePhotoSyncNonce !== "undefined" ? realtimePhotoSyncNonce : String(Date.now()));
-        return clean + sep + "v=" + encodeURIComponent(ver) + "&r=" + encodeURIComponent(nonce);
+        return clean + sep + "v=" + encodeURIComponent(ver);
       };
-      const urls = [];
-      if (rk && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rk]) {
-        urls.push(bust(window.supabasePhotoFileMap[rk]));
-      }
       prevResolve(regKey).forEach(u => {
         const bu = bust(u);
         if (!urls.includes(bu)) urls.push(bu);
@@ -10558,7 +10568,7 @@ if (pill) {
       const wrap = document.getElementById("mEditPhotoPreviewWrap");
       if (!wrap) return;
       if (url && String(url).trim()) {
-        wrap.innerHTML = `<img src="${String(url).trim().replace(/"/g, "&quot;")}" alt="Preview" onerror="this.parentNode.innerHTML='<span class=\'all-list-photo-empty\'>No Photo</span>'">`;
+        wrap.innerHTML = `<img src="${String(url).trim().replace(/"/g, "&quot;")}" alt="Preview" onerror="this.parentNode.innerHTML='<span class=\'all-list-photo-empty\' loading="lazy" decoding="async">No Photo</span>'">`;
       } else {
         wrap.innerHTML = '<span class="all-list-photo-empty">No Photo</span>';
       }
@@ -10797,7 +10807,7 @@ if (pill) {
         }
         const pUrl = candidateUrls[0] || "";
         const photoHtml = pUrl
-          ? `<img src="${pUrl.replace(/"/g, "&quot;")}" data-urls="${candidateUrls.join("||").replace(/"/g, "&quot;")}" data-idx="0" alt="${(r.regNo || "").replace(/"/g, "&quot;")}" onerror="handleAllListPhotoError(this)">`
+          ? `<img src="${pUrl.replace(/"/g, "&quot;")}" data-urls="${candidateUrls.join("||").replace(/"/g, "&quot;")}" data-idx="0" alt="${(r.regNo || "").replace(/"/g, "&quot;")}" onerror="handleAllListPhotoError(this)" loading="lazy" decoding="async">`
           : '<span class="all-list-photo-empty">No Photo</span>';
         const safeKey = (r.regKey || "").replace(/'/g, "\\'");
         return `
@@ -11396,7 +11406,7 @@ if (pill) {
     if (!file || !wrap) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      wrap.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+      wrap.innerHTML = `<img src="${e.target.result}" alt="Preview" loading="lazy" decoding="async">`;
     };
     reader.readAsDataURL(file);
   }
@@ -11474,7 +11484,7 @@ if (pill) {
       const wrap = document.getElementById("mEditPhotoPreviewWrap");
       const urls = resolvePhotoUrlsForReg(regNo);
       if (wrap && urls.length > 0) {
-        wrap.innerHTML = `<img src="${urls[0]}" alt="${name}">`;
+        wrap.innerHTML = `<img src="${urls[0]}" alt="${name}" loading="lazy" decoding="async">`;
       }
 
       if (statusEl) {
