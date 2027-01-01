@@ -3024,8 +3024,8 @@
       const raw = localStorage.getItem(STORAGE_KEYS.COMP_DATES);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.d1 !== undefined) (function(_el){if(_el)_el.value=parsed.d1;})(document.getElementById("day1DateInput"));
-        if (parsed.d2 !== undefined) (function(_el){if(_el)_el.value=parsed.d2;})(document.getElementById("day2DateInput"));
+        if (parsed.d1 !== undefined) document.getElementById("day1DateInput").value = parsed.d1;
+        if (parsed.d2 !== undefined) document.getElementById("day2DateInput").value = parsed.d2;
       }
     } catch (e) {}
   }
@@ -3119,44 +3119,8 @@
   }
 
   async function fetchSheetQuery(sheetId, tabName, query) {
-    const baseUrl = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?sheet=" + encodeURIComponent(tabName) + "&tq=" + encodeURIComponent(query) + "&_ts=" + Date.now();
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
-      const resp = await fetch(baseUrl + "&tqx=out:json", { cache: "no-store", signal: controller.signal });
-      clearTimeout(timer);
-      if (resp.ok) {
-        const text = await resp.text();
-        const parsed = parseGvizPayload(text);
-        if (parsed && parsed.status === "ok" && parsed.table) return parsed;
-      }
-    } catch (e) {}
-
-    return new Promise((resolve) => {
-      const cbName = "gvizCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000000);
-      const script = document.createElement("script");
-      let settled = false;
-      const cleanup = () => {
-        if (script.parentNode) script.parentNode.removeChild(script);
-        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-      };
-      const timer = setTimeout(() => {
-        if (settled) return;
-        settled = true; cleanup(); resolve(null);
-      }, 9000);
-
-      window[cbName] = (res) => {
-        if (settled) return;
-        settled = true; clearTimeout(timer); cleanup();
-        resolve(res && res.status === "ok" && res.table ? res : null);
-      };
-      script.onerror = () => {
-        if (settled) return;
-        settled = true; clearTimeout(timer); cleanup(); resolve(null);
-      };
-      script.src = baseUrl + "&tqx=" + encodeURIComponent("responseHandler:" + cbName);
-      document.body.appendChild(script);
-    });
+    // Google Sheets connection removed — handled exclusively by Supabase
+    return null;
   }
 
   // =========================================================================
@@ -3168,66 +3132,13 @@
     return cleaned;
   }
 
-  function extractDriveId(raw) {
-    if (!raw) return "";
-    const val = String(raw).trim();
-    const pats = [
-      /\/file\/d\/([a-zA-Z0-9_-]+)/,
-      /[?&]id=([a-zA-Z0-9_-]+)/,
-      /\/d\/([a-zA-Z0-9_-]+)/,
-      /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/
-    ];
-    for (const p of pats) {
-      const m = val.match(p);
-      if (m && m[1]) return m[1];
-    }
-    return /^[a-zA-Z0-9_-]{20,}$/.test(val) ? val : "";
-  }
-
+  function extractDriveId(raw) { return ""; }
   function buildPhotoCandidateUrls(rawOrId) {
     if (!rawOrId) return [];
     const val = String(rawOrId).trim();
-    const fid = extractDriveId(val);
-    if (fid) {
-      return [
-        "https://lh3.googleusercontent.com/d/" + fid + "=s400",
-        "https://drive.google.com/thumbnail?id=" + fid + "&sz=w400",
-        "https://drive.google.com/uc?export=view&id=" + fid
-      ];
-    }
-    if (/^https?:\/\//i.test(val)) return [val];
-    return [];
+    return /^https?:\/\//i.test(val) ? [val] : [];
   }
-
-  async function loadDriveFolderPhotos() {
-    const map = {};
-    const urls = [
-      "https://drive.google.com/embeddedfolderview?id=" + PHOTO_FOLDER_ID + "#list",
-      "https://drive.google.com/drive/folders/" + PHOTO_FOLDER_ID
-    ];
-    for (const u of urls) {
-      try {
-        const ctrl = new AbortController();
-        const tId = setTimeout(() => ctrl.abort(), 5000);
-        const res = await fetch(u, { cache: "no-store", signal: ctrl.signal });
-        clearTimeout(tId);
-        if (!res.ok) continue;
-        const html = await res.text();
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        doc.querySelectorAll("a[href*='/file/d/']").forEach(a => {
-          const href = a.getAttribute("href") || "";
-          const m = href.match(/\/file\/d\/([a-zA-Z0-9_-]{20,})/);
-          const titleText = (a.textContent || a.getAttribute("title") || "").trim();
-          if (m && m[1] && titleText) {
-            const rk = normalizeReg(titleText.replace(/\.[a-zA-Z0-9]+$/, ""));
-            if (rk) map[rk] = m[1];
-          }
-        });
-        if (Object.keys(map).length > 0) break;
-      } catch (e) {}
-    }
-    return map;
-  }
+  async function loadDriveFolderPhotos() { return {}; }
 
   async function loadMasterPhotoSheets() {
     // PHOTO_INDEX table removed: photos are fetched directly from Supabase DSGA PHOTOS bucket
@@ -5131,9 +5042,9 @@
   }
 
   function openChangePasswordModal() {
-    (function(_el){if(_el)_el.value="";})(document.getElementById("modalCurPw"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("modalNewPw"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("modalConfirmPw"));
+    document.getElementById("modalCurPw").value = "";
+    document.getElementById("modalNewPw").value = "";
+    document.getElementById("modalConfirmPw").value = "";
     document.getElementById("changePwModalErr").textContent = "";
     document.getElementById("changePwModalBackdrop").classList.add("open");
     setTimeout(() => document.getElementById("modalCurPw").focus(), 40);
@@ -5194,9 +5105,9 @@
     }
     try { localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, nw); } catch (_) {}
     const dbOk = await window.syncPasswordToSheet(nw);
-    (function(_el){if(_el)_el.value="";})(document.getElementById("tab4CurPw"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("tab4NewPw"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("tab4ConfirmPw"));
+    document.getElementById("tab4CurPw").value = "";
+    document.getElementById("tab4NewPw").value = "";
+    document.getElementById("tab4ConfirmPw").value = "";
     if (dbOk) {
       msgEl.style.color = "#16a34a";
       msgEl.textContent = "✓ Admin password updated and saved in Supabase PASSWORD table!";
@@ -6845,9 +6756,6 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       });
     });
   <\/script>
-
-
-
 </body>
 </html>`;
 
@@ -7132,8 +7040,8 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     const willShow = typeof forceShow === "boolean" ? forceShow : (wrap.style.display === "none");
     wrap.style.display = willShow ? "block" : "none";
     if (!willShow) {
-      (function(_el){if(_el)_el.value="";})(document.getElementById("bib" + pos + "_tie"));
-      (function(_el){if(_el)_el.value="";})(document.getElementById("rec" + pos + "_tie"));
+      document.getElementById("bib" + pos + "_tie").value = "";
+      document.getElementById("rec" + pos + "_tie").value = "";
       onPodiumBibInput(pos + "_tie");
     } else {
       // Pre-fill tie record with primary record if already typed
@@ -7203,8 +7111,8 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       editResultRow(idxInFiltered);
       return;
     }
-    (function(_el){if(_el)_el.value="";})(document.getElementById("resTableSearch"));
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("resTableGroupFilter"));
+    document.getElementById("resTableSearch").value = "";
+    document.getElementById("resTableGroupFilter").value = "ALL";
     renderResultsTable();
     const idxNow = currentFilteredResultsList.findIndex(
       r => String(r.eventNo).trim().toUpperCase() === slRaw
@@ -7307,7 +7215,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     const photoUrls = typeof resolvePhotoUrlsForReg === "function" ? resolvePhotoUrlsForReg(ath.regKey) : [];
     const photoHtml = photoUrls.length > 0
-      ? `<div class="auto-preview-photo"><img src="${photoUrls[0]}" alt="${ath.name}" data-fallbacks="${encodeURIComponent(JSON.stringify(photoUrls.slice(1)))}" onerror="(function(img){var fb=[];try{fb=JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks')||'[]'));}catch(e){}if(fb.length loading="lazy" decoding="async">0){var next=fb.shift();img.setAttribute('data-fallbacks',encodeURIComponent(JSON.stringify(fb)));img.src=next;}else{img.parentElement.innerHTML='No Photo';}})(this)"></div>`
+      ? `<div class="auto-preview-photo"><img src="${photoUrls[0]}" alt="${ath.name}" data-fallbacks="${encodeURIComponent(JSON.stringify(photoUrls.slice(1)))}" onerror="(function(img){var fb=[];try{fb=JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks')||'[]'));}catch(e){}if(fb.length>0){var next=fb.shift();img.setAttribute('data-fallbacks',encodeURIComponent(JSON.stringify(fb)));img.src=next;}else{img.parentElement.innerHTML='No Photo';}})(this)"></div>`
       : `<div class="auto-preview-photo">No Photo</div>`;
 
     previewEl.innerHTML = `
@@ -7333,15 +7241,15 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     const subBtn = document.getElementById("resSubmitBtn");
     if (subBtn) subBtn.textContent = "✓ Save & Reflect All 3 Positions";
 
-    (function(_el){if(_el)_el.value="";})(document.getElementById("resEventSl"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("resGroup"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("resEvent"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("resScheduleMeta"));
-    if (document.getElementById("resRemarks")) (function(_el){if(_el)_el.value="";})(document.getElementById("resRemarks"));
+    document.getElementById("resEventSl").value = "";
+    document.getElementById("resGroup").value = "";
+    document.getElementById("resEvent").value = "";
+    document.getElementById("resScheduleMeta").value = "";
+    if (document.getElementById("resRemarks")) document.getElementById("resRemarks").value = "";
     updateFilteredBibDropdown();
     [1, 2, 3].forEach(p => {
-      (function(_el){if(_el)_el.value="";})(document.getElementById("bib" + p));
-      (function(_el){if(_el)_el.value="";})(document.getElementById("rec" + p));
+      document.getElementById("bib" + p).value = "";
+      document.getElementById("rec" + p).value = "";
       onPodiumBibInput(String(p));
       toggleJointSlot(p, false);
     });
@@ -7361,17 +7269,17 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     // Clear slots first without resetting edit state
     [1, 2, 3].forEach(p => {
-      (function(_el){if(_el)_el.value="";})(document.getElementById("bib" + p));
-      (function(_el){if(_el)_el.value="";})(document.getElementById("rec" + p));
+      document.getElementById("bib" + p).value = "";
+      document.getElementById("rec" + p).value = "";
       onPodiumBibInput(String(p));
       toggleJointSlot(p, false);
     });
 
-    (function(_el){if(_el)_el.value=target.eventNo;})(document.getElementById("resEventSl"));
-    (function(_el){if(_el)_el.value=target.group;})(document.getElementById("resGroup"));
-    (function(_el){if(_el)_el.value=target.event;})(document.getElementById("resEvent"));
+    document.getElementById("resEventSl").value = target.eventNo;
+    document.getElementById("resGroup").value = target.group;
+    document.getElementById("resEvent").value = target.event;
     const existingRemark = (eventRows.find(r => (r.remarks || "").trim())?.remarks) || target.remarks || "";
-    if (document.getElementById("resRemarks")) (function(_el){if(_el)_el.value=existingRemark;})(document.getElementById("resRemarks"));
+    if (document.getElementById("resRemarks")) document.getElementById("resRemarks").value = existingRemark;
     updateFilteredBibDropdown();
 
     const firsts = eventRows.filter(r => r.rank === "1ST");
@@ -7380,14 +7288,14 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     const populateRankSlots = (posNum, list) => {
       if (list[0]) {
-        (function(_el){if(_el)_el.value=list[0].bib || "";})(document.getElementById("bib" + posNum));
-        (function(_el){if(_el)_el.value=list[0].score || "";})(document.getElementById("rec" + posNum));
+        document.getElementById("bib" + posNum).value = list[0].bib || "";
+        document.getElementById("rec" + posNum).value = list[0].score || "";
         onPodiumBibInput(String(posNum));
       }
       if (list[1]) {
         toggleJointSlot(posNum, true);
-        (function(_el){if(_el)_el.value=list[1].bib || "";})(document.getElementById("bib" + posNum + "_tie"));
-        (function(_el){if(_el)_el.value=list[1].score || "";})(document.getElementById("rec" + posNum + "_tie"));
+        document.getElementById("bib" + posNum + "_tie").value = list[1].bib || "";
+        document.getElementById("rec" + posNum + "_tie").value = list[1].score || "";
         onPodiumBibInput(posNum + "_tie");
       }
     };
@@ -7903,7 +7811,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   function jumpToPrintCert(eventNo) {
     const certTabBtn = document.querySelector('.nav-tab[data-tab="tab-certificates"]');
     switchTab("tab-certificates", certTabBtn);
-    (function(_el){if(_el)_el.value=eventNo;})(document.getElementById("eventNoInput"));
+    document.getElementById("eventNoInput").value = eventNo;
     onEventOrRankChange();
   }
 
@@ -8156,7 +8064,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   function switchToUnprintedOnly() {
-    (function(_el){if(_el)_el.value="UNPRINTED";})(document.getElementById("printStatusFilter"));
+    document.getElementById("printStatusFilter").value = "UNPRINTED";
     renderCertificates();
   }
 
@@ -8260,14 +8168,14 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   function resetFilters() {
-    (function(_el){if(_el)_el.value="";})(document.getElementById("eventNoInput"));
+    document.getElementById("eventNoInput").value = "";
     populateCertDropdowns(allMergedResults);
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("groupFilter"));
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("eventFilter"));
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("clubFilter"));
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("rankFilter"));
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("printStatusFilter"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("searchInput"));
+    document.getElementById("groupFilter").value = "ALL";
+    document.getElementById("eventFilter").value = "ALL";
+    document.getElementById("clubFilter").value = "ALL";
+    document.getElementById("rankFilter").value = "ALL";
+    document.getElementById("printStatusFilter").value = "ALL";
+    document.getElementById("searchInput").value = "";
     renderCertificates();
   }
 
@@ -8375,7 +8283,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
       const photoUrls = resolvePhotoUrlsForReg(rec.regKey);
       const photoHtml = photoUrls.length > 0
-        ? `<div class="photo-box"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" data-reg="${rec.regNo}" referrerpolicy="no-referrer" alt="Photo ${rec.regNo}" onerror="handleCertPhotoError(this)" loading="lazy" decoding="async"></div>`
+        ? `<div class="photo-box"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" data-reg="${rec.regNo}" referrerpolicy="no-referrer" alt="Photo ${rec.regNo}" onerror="handleCertPhotoError(this)"></div>`
         : `<div class="photo-box"><div class="photo-placeholder">No Photo<br>Reg: ${rec.regNo}</div></div>`;
 
       return `
@@ -8418,7 +8326,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
               <span class="italic">Date of Issue:</span> &nbsp;&nbsp;&nbsp;<span class="bold">${issueDate}</span>
             </div>
             <div class="qr-box">
-              <img src="${qrUrl}" alt="Verification QR" loading="lazy" decoding="async">
+              <img src="${qrUrl}" alt="Verification QR">
             </div>
           </div>
         </div>
@@ -8520,11 +8428,11 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
   }
 
   function resetBibGenFilters() {
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("bibGenGroupFilter"));
-    (function(_el){if(_el)_el.value="ALL";})(document.getElementById("bibGenClubFilter"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("bibRangeFrom"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("bibRangeTo"));
-    (function(_el){if(_el)_el.value="";})(document.getElementById("bibGenSearch"));
+    document.getElementById("bibGenGroupFilter").value = "ALL";
+    document.getElementById("bibGenClubFilter").value = "ALL";
+    document.getElementById("bibRangeFrom").value = "";
+    document.getElementById("bibRangeTo").value = "";
+    document.getElementById("bibGenSearch").value = "";
     renderBibSheets();
   }
 
@@ -8628,7 +8536,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         const photoUrls = showPhoto ? resolvePhotoUrlsForReg(ent.regKey) : [];
         const photoBlock = showPhoto
           ? (photoUrls.length > 0
-              ? `<div class="bib-slip-photo"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo" onerror="handleBibPhotoError(this)" loading="lazy" decoding="async"></div>`
+              ? `<div class="bib-slip-photo"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo" onerror="handleBibPhotoError(this)"></div>`
               : `<div class="bib-slip-photo"><div class="bib-slip-photo-empty">No<br>Photo</div></div>`)
           : "";
 
@@ -8752,7 +8660,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       const eventsDisplay = ent.events.length > 0 ? ent.events.join(", ") : (ent.eventsRaw || "—");
       const photoUrls = resolvePhotoUrlsForReg(ent.regKey);
       const photoHtml = photoUrls.length > 0
-        ? `<div class="all-list-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo ${ent.regNo}" onerror="handleAllListPhotoError(this)" loading="lazy" decoding="async"></div>`
+        ? `<div class="all-list-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="Photo ${ent.regNo}" onerror="handleAllListPhotoError(this)"></div>`
         : `<div class="all-list-photo-wrap"><div class="all-list-photo-empty">No<br>Photo</div></div>`;
 
       return `
@@ -9024,7 +8932,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     if (!ath) return "";
     const photoUrls = resolvePhotoUrlsForReg(ath.regKey);
     if (photoUrls.length > 0) {
-      return `<div class="gs-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="" onerror="handleGsPhotoError(this)" loading="lazy" decoding="async"></div>`;
+      return `<div class="gs-photo-wrap"><img src="${photoUrls[0]}" data-urls="${photoUrls.join("||")}" data-idx="0" referrerpolicy="no-referrer" alt="" onerror="handleGsPhotoError(this)"></div>`;
     }
     return `<div class="gs-photo-wrap"><div class="gs-photo-empty">No<br>Photo</div></div>`;
   }
@@ -9717,7 +9625,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     updateNameStyle();
     loadBibGeneratorSettings();
     updateBibTypography();
-    (function(_el){if(_el)_el.value=getAppsScriptUrl();})(document.getElementById("appsScriptUrlInput"));
+    document.getElementById("appsScriptUrlInput").value = getAppsScriptUrl();
     updateSheetWriteStatusBadge();
     restorePasswordFromSheet().finally(() => loadAllData());
   });
@@ -9812,10 +9720,8 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         return;
       }
 
-      if (typeof window.restorePasswordFromSheet === "function") {
-        try { await window.restorePasswordFromSheet(); } catch (_) {}
-      }
-      if (pill) {
+              if (typeof window.restorePasswordFromSheet === "function") { try { await window.restorePasswordFromSheet(); } catch (_) {} }
+if (pill) {
         pill.textContent = "Syncing Supabase...";
         pill.className = "sync-pill warn";
       }
@@ -9823,56 +9729,30 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       try {
         if (typeof loadOrInitOrder === "function") loadOrInitOrder();
 
-        try { await refreshSupabasePhotoIndex(); } catch (_) {}
-
-        async function fetchAllRowsPaged(tableName) {
-          const all = [];
-          const pageSize = 1000;
-          let from = 0;
-          while (true) {
-            const { data, error } = await client
-              .from(tableName)
-              .select("*")
-              .range(from, from + pageSize - 1);
-            if (error) throw new Error(tableName + ": " + error.message);
-            const batch = Array.isArray(data) ? data : [];
-            all.push(...batch);
-            if (batch.length < pageSize) break;
-            from += pageSize;
-          }
-          return all;
-        }
-
-        const [entryRows, resultRows] = await Promise.all([
-          fetchAllRowsPaged("ENTRY FORM 2027"),
-          fetchAllRowsPaged("RESULT 2027")
+        await refreshSupabasePhotoIndex();
+        const [eRes, rRes] = await Promise.all([
+          client.from("ENTRY FORM 2027").select("*"),
+          client.from("RESULT 2027").select("*")
         ]);
+
+        if (eRes.error) throw new Error("ENTRY FORM 2027: " + eRes.error.message);
+        if (rRes.error) throw new Error("RESULT 2027: " + rRes.error.message);
 
         const parsedEntries = [];
         athleteByBibMap = new Map();
 
-        entryRows.forEach((row, idx) => {
-          const rawName = pickCol(row, [
-            "NAME OF THE COMPETITORS",
-            "NAME OF COMPETITORS",
-            "COMPETITOR NAME",
-            "COMPETITORS",
-            "NAME",
-            "ATHLETE NAME"
-          ]).replace(/\s+/g, " ");
-          const regNo = pickCol(row, ["REG NO", "REG_NO", "REGNO", "REGISTRATION NO", "REGISTRATION_NO"]).replace(/\.0$/, "");
-          const bib = pickCol(row, ["BIB NO", "BIB NO.", "BIB_NO", "BIBNO", "BIB", "CHEST NO"]).replace(/\.0$/, "");
-          if (!rawName && !regNo && !bib) return;
-          if (rawName.toUpperCase() === "NAME OF THE COMPETITORS" || rawName.toUpperCase() === "NAME") return;
-          const name = rawName || ("REG " + regNo);
-
-          const sn = pickCol(row, ["S/N", "SN", "S_N", "SL NO", "SL_NO"]) || String(parsedEntries.length + 1);
-          const sl = pickCol(row, ["SL", "SL NO", "SL_NO"]) || String(parsedEntries.length + 1);
-          const club = pickCol(row, ["CLUB", "NAME OF THE CLUB", "CLUB NAME", "TEAM"]).replace(/\s+/g, " ");
-          const group = pickCol(row, ["GROUP", "AGE GROUP", "CATEGORY"]).replace(/\s+/g, " ").toUpperCase();
-          const father = pickCol(row, ["FATHERS NAME", "FATHER'S NAME", "FATHER NAME", "FATHERS_NAME"]).replace(/\s+/g, " ");
-          const dob = pickCol(row, ["DATE OF BIRTH", "DOB", "DATE_OF_BIRTH"]);
-          const eventsRaw = pickCol(row, ["EVENTS", "EVENT", "DISCIPLINES"]);
+        (eRes.data || []).forEach((row, idx) => {
+          const name = pickCol(row, ["NAME OF THE COMPETITORS", "NAME"]).replace(/\s+/g, " ");
+          if (!name || name.toUpperCase() === "NAME OF THE COMPETITORS") return;
+          const sn = pickCol(row, ["S/N", "SN"]) || String(parsedEntries.length + 1);
+          const sl = pickCol(row, ["SL"]) || String(parsedEntries.length + 1);
+          const bib = pickCol(row, ["BIB NO", "BIB NO."]).replace(/\.0$/, "");
+          const regNo = pickCol(row, ["REG NO"]).replace(/\.0$/, "");
+          const club = pickCol(row, ["CLUB"]).replace(/\s+/g, " ");
+          const group = pickCol(row, ["GROUP"]).replace(/\s+/g, " ").toUpperCase();
+          const father = pickCol(row, ["FATHERS NAME", "FATHER'S NAME"]).replace(/\s+/g, " ");
+          const dob = pickCol(row, ["DATE OF BIRTH", "DOB"]);
+          const eventsRaw = pickCol(row, ["EVENTS"]);
           const eventList = typeof parseEventsCell === "function" ? parseEventsCell(eventsRaw) : [];
 
           const entryObj = {
@@ -9889,22 +9769,22 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         entries = parsedEntries;
 
         const parsedResults = [];
-        resultRows.forEach((row, rIdx) => {
-          const group = pickCol(row, ["GROUP", "AGE GROUP", "CATEGORY"]).replace(/\s+/g, " ").toUpperCase();
+        (rRes.data || []).forEach((row, rIdx) => {
+          const group = pickCol(row, ["GROUP"]).replace(/\s+/g, " ").toUpperCase();
           const event = typeof normalizeEventName === "function"
-            ? normalizeEventName(pickCol(row, ["EVENTS", "EVENT", "DISCIPLINE"]))
-            : pickCol(row, ["EVENTS", "EVENT", "DISCIPLINE"]).toUpperCase();
-          const rank = normalizeRankLabel(pickCol(row, ["RANK", "POSITION", "PLACE"]));
-          const bib = pickCol(row, ["BIB NO", "BIB NO.", "BIB_NO", "BIB"]).replace(/\.0$/, "");
-          const score = pickCol(row, ["SCORE", "RECORD", "PERFORMANCE", "MARK"]);
-          const name = pickCol(row, ["NAME OF THE COMPETITORS", "NAME OF COMPETITORS", "COMPETITOR NAME", "NAME"]);
-          const dob = pickCol(row, ["DATE OF BIRTH", "DOB", "DATE_OF_BIRTH"]);
-          const father = pickCol(row, ["FATHERS NAME", "FATHER'S NAME", "FATHER NAME"]);
-          const regNo = pickCol(row, ["REG NO", "REG_NO", "REGNO"]).replace(/\.0$/, "");
-          const club = pickCol(row, ["CLUB", "NAME OF THE CLUB", "CLUB NAME"]);
+            ? normalizeEventName(pickCol(row, ["EVENTS", "EVENT"]))
+            : pickCol(row, ["EVENTS", "EVENT"]).toUpperCase();
+          const rank = normalizeRankLabel(pickCol(row, ["RANK"]));
+          const bib = pickCol(row, ["BIB NO", "BIB NO."]).replace(/\.0$/, "");
+          const score = pickCol(row, ["SCORE", "RECORD"]);
+          const name = pickCol(row, ["NAME OF THE COMPETITORS", "NAME"]);
+          const dob = pickCol(row, ["DATE OF BIRTH", "DOB"]);
+          const father = pickCol(row, ["FATHERS NAME", "FATHER'S NAME"]);
+          const regNo = pickCol(row, ["REG NO"]).replace(/\.0$/, "");
+          const club = pickCol(row, ["CLUB"]);
           const remarks = typeof normalizeRemarksValue === "function"
-            ? normalizeRemarksValue(pickCol(row, ["REMARKS", "REMARK", "NOTE"]))
-            : pickCol(row, ["REMARKS", "REMARK", "NOTE"]);
+            ? normalizeRemarksValue(pickCol(row, ["REMARKS"]))
+            : pickCol(row, ["REMARKS"]);
 
           if (!name || name.toUpperCase().includes("COMPETITOR") || group === "GROUP" || !rank) return;
 
@@ -9981,7 +9861,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       return [...new Set(urls)];
     };
 
-    // Helper for <img loading="lazy" decoding="async"> tags to cycle candidate URLs if a file extension doesn't exist
+    // Helper for <img> tags to cycle candidate URLs if a file extension doesn't exist
     window.dsgaPhotoOnError = function(imgEl) {
       if (!imgEl) return;
       try {
@@ -10005,90 +9885,80 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
 
     // Cache bucket file listing once per sync so exact filenames (even with spaces/prefixes) match
     window.supabasePhotoFileMap = {};
-    window.supabasePhotoIndexPromise = null;
-    window.supabasePhotoIndexLoadedAt = 0;
-
-    async function refreshSupabasePhotoIndex(force = false) {
-      if (window.supabasePhotoIndexPromise) return window.supabasePhotoIndexPromise;
-      if (!force && Object.keys(window.supabasePhotoFileMap || {}).length > 0 && (Date.now() - window.supabasePhotoIndexLoadedAt) < 15000) {
-        return;
-      }
+    async function refreshSupabasePhotoIndex() {
       const cfg = (typeof getSbCfg === "function") ? getSbCfg() : {};
       const sbClient = (typeof getSb === "function" && getSb()) ? getSb() : (typeof getSbClient === "function" ? getSbClient() : null);
       const bucket = (cfg && cfg.bucket) || (localStorage.getItem("dsga_sb_bucket") || "DSGA PHOTOS").trim();
       const baseUrl = (cfg && cfg.url) || (localStorage.getItem("dsga_sb_url") || "").trim();
       if (!sbClient || !sbClient.storage || !bucket || !baseUrl) return;
-
-      window.supabasePhotoIndexPromise = (async () => {
-        try {
-          const map = {};
-          const base = baseUrl.replace(/\/+$/, "") + "/storage/v1/object/public/" + bucket.split("/").map(encodeURIComponent).join("/") + "/";
-          const foldersToScan = [""];
-          const scannedFolders = new Set();
-          const indexItem = (prefix, item) => {
-            if (!item || !item.name) return;
-            const fullPath = prefix ? (prefix + "/" + item.name) : item.name;
-            if (!item.metadata && !item.id && !item.name.includes(".")) {
-              if (!scannedFolders.has(fullPath) && foldersToScan.length < 25) {
-                foldersToScan.push(fullPath);
-              }
-              return;
-            }
-            const stem = item.name.replace(/\.[^.]+$/, "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
-            if (stem) {
-              const fileVer = item.updated_at || item.created_at || "1";
-              const fullUrl = base + fullPath.split("/").map(encodeURIComponent).join("/") +
-                "?v=" + encodeURIComponent(String(fileVer));
-              if (!map[stem]) map[stem] = fullUrl;
-              const stemNoZero = stem.replace(/^0+/, "");
-              if (stemNoZero && !map[stemNoZero]) map[stemNoZero] = fullUrl;
-            }
-          };
-          while (foldersToScan.length > 0) {
-            const prefix = foldersToScan.shift();
-            if (scannedFolders.has(prefix)) continue;
-            scannedFolders.add(prefix);
-            let offset = 0;
-            const limit = 1000;
-            while (true) {
-              const { data, error } = await sbClient.storage.from(bucket).list(prefix, { limit, offset });
-              if (error || !Array.isArray(data) || data.length === 0) break;
-              data.forEach(item => indexItem(prefix, item));
-              if (data.length < limit) break;
-              offset += limit;
-              if (offset >= 10000) break;
-            }
-          }
-          if (Object.keys(map).length > 0) {
-            window.supabasePhotoFileMap = map;
-            window.supabasePhotoIndexLoadedAt = Date.now();
-          }
-        } catch (_) {}
-      })();
       try {
-        await window.supabasePhotoIndexPromise;
-      } finally {
-        window.supabasePhotoIndexPromise = null;
-      }
+        window.supabasePhotoFileMap = {};
+        if (typeof masterPhotoMap === "object" && masterPhotoMap) {
+          Object.keys(masterPhotoMap).forEach(k => delete masterPhotoMap[k]);
+        }
+        const map = {};
+        const base = baseUrl.replace(/\/+$/, "") + "/storage/v1/object/public/" + bucket.split("/").map(encodeURIComponent).join("/") + "/";
+        const foldersToScan = [""];
+        const scannedFolders = new Set();
+        const indexItem = (prefix, item) => {
+          if (!item || !item.name) return;
+          const fullPath = prefix ? (prefix + "/" + item.name) : item.name;
+          if (!item.metadata && !item.id && !item.name.includes(".")) {
+            if (!scannedFolders.has(fullPath) && foldersToScan.length < 25) {
+              foldersToScan.push(fullPath);
+            }
+            return;
+          }
+          const stem = item.name.replace(/\.[^.]+$/, "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+          if (stem) {
+            const fileVer = item.updated_at || item.created_at ||
+              (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(stem) : "") ||
+              (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
+            const nonce = (typeof realtimePhotoSyncNonce !== "undefined" ? realtimePhotoSyncNonce : String(Date.now()));
+            const fullUrl = base + fullPath.split("/").map(encodeURIComponent).join("/") +
+              "?v=" + encodeURIComponent(String(fileVer)) + "&r=" + encodeURIComponent(nonce);
+            if (!map[stem]) map[stem] = fullUrl;
+            const stemNoZero = stem.replace(/^0+/, "");
+            if (stemNoZero && !map[stemNoZero]) map[stemNoZero] = fullUrl;
+          }
+        };
+        while (foldersToScan.length > 0) {
+          const prefix = foldersToScan.shift();
+          if (scannedFolders.has(prefix)) continue;
+          scannedFolders.add(prefix);
+          let offset = 0;
+          const limit = 1000;
+          while (true) {
+            const { data, error } = await sbClient.storage.from(bucket).list(prefix, { limit, offset });
+            if (error || !Array.isArray(data) || data.length === 0) break;
+            data.forEach(item => indexItem(prefix, item));
+            if (data.length < limit) break;
+            offset += limit;
+            if (offset >= 10000) break;
+          }
+        }
+        if (Object.keys(map).length > 0) {
+          window.supabasePhotoFileMap = map;
+        }
+      } catch (_) {}
     }
 
     const prevResolve = window.resolvePhotoUrlsForReg;
     window.resolvePhotoUrlsForReg = function(regKey) {
       const rk = String(regKey || "").trim().replace(/\.0$/, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const rkNoZero = rk.replace(/^0+/, "");
-      const urls = [];
-      if (rk && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rk]) {
-        urls.push(window.supabasePhotoFileMap[rk]);
-      } else if (rkNoZero && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rkNoZero]) {
-        urls.push(window.supabasePhotoFileMap[rkNoZero]);
-      }
-      const ver = (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(rk) : "") || "1";
+      const ver = (typeof getPhotoCacheBustVersion === "function" ? getPhotoCacheBustVersion(rk) : "") ||
+                  (typeof globalPhotoCacheBust !== "undefined" ? globalPhotoCacheBust : String(Date.now()));
       const bust = (u) => {
         if (!u || !/^https?:\/\//i.test(u)) return u;
         const clean = u.replace(/([?&])(v|t|r)=[^&]*/g, "").replace(/[?&]+$/, "");
         const sep = clean.includes("?") ? "&" : "?";
-        return clean + sep + "v=" + encodeURIComponent(ver);
+        const nonce = (typeof realtimePhotoSyncNonce !== "undefined" ? realtimePhotoSyncNonce : String(Date.now()));
+        return clean + sep + "v=" + encodeURIComponent(ver) + "&r=" + encodeURIComponent(nonce);
       };
+      const urls = [];
+      if (rk && window.supabasePhotoFileMap && window.supabasePhotoFileMap[rk]) {
+        urls.push(bust(window.supabasePhotoFileMap[rk]));
+      }
       prevResolve(regKey).forEach(u => {
         const bu = bust(u);
         if (!urls.includes(bu)) urls.push(bu);
@@ -10599,7 +10469,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       const wrap = document.getElementById("mEditPhotoPreviewWrap");
       if (!wrap) return;
       if (url && String(url).trim()) {
-        wrap.innerHTML = `<img src="${String(url).trim().replace(/"/g, "&quot;")}" alt="Preview" onerror="this.parentNode.innerHTML='<span class=\'all-list-photo-empty\' loading="lazy" decoding="async">No Photo</span>'">`;
+        wrap.innerHTML = `<img src="${String(url).trim().replace(/"/g, "&quot;")}" alt="Preview" onerror="this.parentNode.innerHTML='<span class=\'all-list-photo-empty\'>No Photo</span>'">`;
       } else {
         wrap.innerHTML = '<span class="all-list-photo-empty">No Photo</span>';
       }
@@ -10746,21 +10616,21 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       if (!rec) return;
       masterEditingOriginalRegKey = rec.regKey;
       populateMasterFormDropdowns(rec.group || "", rec.club || "");
-      (function(_el){if(_el)_el.value=rec.regNo || "";})(document.getElementById("mEditRegNo"));
+      document.getElementById("mEditRegNo").value = rec.regNo || "";
       const _bibEl = document.getElementById("mEditBibNo");
       if (_bibEl) _bibEl.value = rec.entryBib || "";
-      (function(_el){if(_el)_el.value=rec.group || "";})(document.getElementById("mEditGroup"));
-      (function(_el){if(_el)_el.value=rec.name || "";})(document.getElementById("mEditName"));
-      (function(_el){if(_el)_el.value=rec.father || "";})(document.getElementById("mEditFather"));
-      (function(_el){if(_el)_el.value=rec.dob || "";})(document.getElementById("mEditDob"));
-      (function(_el){if(_el)_el.value=rec.club || "";})(document.getElementById("mEditClub"));
-      (function(_el){if(_el)_el.value=rec.eventsRaw || "";})(document.getElementById("mEditEvents"));
+      document.getElementById("mEditGroup").value = rec.group || "";
+      document.getElementById("mEditName").value = rec.name || "";
+      document.getElementById("mEditFather").value = rec.father || "";
+      document.getElementById("mEditDob").value = rec.dob || "";
+      document.getElementById("mEditClub").value = rec.club || "";
+      document.getElementById("mEditEvents").value = rec.eventsRaw || "";
       const rk = rec.regKey || "";
       const rkNoZero = rk.replace(/^0+/, "");
       const idxMap = window.supabasePhotoIndexMap || {};
       const fileMap = window.supabasePhotoFileMap || {};
       const photoUrl = rec.photoUrl || idxMap[rk] || (rkNoZero && idxMap[rkNoZero]) || fileMap[rk] || (rkNoZero && fileMap[rkNoZero]) || "";
-      (function(_el){if(_el)_el.value=photoUrl;})(document.getElementById("mEditPhotoUrl"));
+      document.getElementById("mEditPhotoUrl").value = photoUrl;
       const fEl = document.getElementById("mEditPhotoFile");
       if (fEl) fEl.value = "";
       updateMasterPhotoPreview(photoUrl);
@@ -10838,7 +10708,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         }
         const pUrl = candidateUrls[0] || "";
         const photoHtml = pUrl
-          ? `<img src="${pUrl.replace(/"/g, "&quot;")}" data-urls="${candidateUrls.join("||").replace(/"/g, "&quot;")}" data-idx="0" alt="${(r.regNo || "").replace(/"/g, "&quot;")}" onerror="handleAllListPhotoError(this)" loading="lazy" decoding="async">`
+          ? `<img src="${pUrl.replace(/"/g, "&quot;")}" data-urls="${candidateUrls.join("||").replace(/"/g, "&quot;")}" data-idx="0" alt="${(r.regNo || "").replace(/"/g, "&quot;")}" onerror="handleAllListPhotoError(this)">`
           : '<span class="all-list-photo-empty">No Photo</span>';
         const safeKey = (r.regKey || "").replace(/'/g, "\\'");
         return `
@@ -11197,7 +11067,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
         }
         const base = cfg.url.replace(/\/+$/, "") + "/storage/v1/object/public/" + encodeURIComponent(cfg.bucket) + "/";
         photoUrl = base + encodeURIComponent(path) + "?v=" + Date.now();
-        (function(_el){if(_el)_el.value=photoUrl;})(document.getElementById("mEditPhotoUrl"));
+        document.getElementById("mEditPhotoUrl").value = photoUrl;
         updateMasterPhotoPreview(photoUrl);
       }
 
@@ -11437,7 +11307,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     if (!file || !wrap) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      wrap.innerHTML = `<img src="${e.target.result}" alt="Preview" loading="lazy" decoding="async">`;
+      wrap.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
     };
     reader.readAsDataURL(file);
   }
@@ -11515,7 +11385,7 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
       const wrap = document.getElementById("mEditPhotoPreviewWrap");
       const urls = resolvePhotoUrlsForReg(regNo);
       if (wrap && urls.length > 0) {
-        wrap.innerHTML = `<img src="${urls[0]}" alt="${name}" loading="lazy" decoding="async">`;
+        wrap.innerHTML = `<img src="${urls[0]}" alt="${name}">`;
       }
 
       if (statusEl) {
@@ -11531,47 +11401,5 @@ Serial numbers (1, 2, 3...) will stay unbroken after deletion.`)) {
     }
   }
 </script>
-
-<script>
-(function() {
-  // Ensure Supabase default config is populated if empty on hosted origin
-  try {
-    const cfgRaw = localStorage.getItem("dsga_2027_supabase_cfg_v1");
-    if (!cfgRaw) {
-      const def = {
-        url: "https://uuixbnlfantytutwhete.supabase.co",
-        key: "sb_publishable_RF359Cfcdi17eeUkt6YO-Q_gKbx_pRV",
-        bucket: "DSGA PHOTOS"
-      };
-      localStorage.setItem("dsga_2027_supabase_cfg_v1", JSON.stringify(def));
-    }
-    const cfg = JSON.parse(localStorage.getItem("dsga_2027_supabase_cfg_v1") || "{}");
-    const uEl = document.getElementById("sbUrlInput");
-    const kEl = document.getElementById("sbAnonKeyInput");
-    const bEl = document.getElementById("sbBucketInput");
-    if (uEl && !uEl.value && cfg.url) uEl.value = cfg.url;
-    if (kEl && !kEl.value && cfg.key) kEl.value = cfg.key;
-    if (bEl && !bEl.value && cfg.bucket) bEl.value = cfg.bucket;
-  } catch (_) {}
-
-  if (typeof window.saveSupabaseConfig !== "function") {
-    window.saveSupabaseConfig = function() {
-      const url = (document.getElementById("sbUrlInput")?.value || "").trim().replace(/\/+$/, "");
-      const key = (document.getElementById("sbAnonKeyInput")?.value || "").trim();
-      const bucket = (document.getElementById("sbBucketInput")?.value || "DSGA PHOTOS").trim() || "DSGA PHOTOS";
-      try {
-        localStorage.setItem("dsga_2027_supabase_cfg_v1", JSON.stringify({ url, key, bucket }));
-        localStorage.setItem("dsga_sb_url_v1", url);
-        localStorage.setItem("dsga_sb_key_v1", key);
-        localStorage.setItem("dsga_sb_bucket_v1", bucket);
-      } catch (_) {}
-      const pill = document.getElementById("globalSyncPill");
-      if (pill) { pill.textContent = "Supabase Config Saved"; pill.className = "sync-pill ok"; }
-      alert("Supabase configuration saved.");
-    };
-  }
-})();
-</script>
-
 </body>
 </html>
